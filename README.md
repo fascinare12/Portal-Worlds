@@ -40,6 +40,9 @@ in `vite.config.ts`, and set `world: '<name>'` on a pool in
 | The Pop-up Book | `worlds/popup/` | blue-green; a pop-up book floats open on it, and now and then half shuts and opens again so that its straw house folds down and stands up |
 | The Painter's Garden | `worlds/atelier/` | the blue-violet of an Impressionist shadow; water lilies drift on it, and now and then one opens |
 
+The **Worlds** button in the top corner of the wood lists every world, for going
+straight to one. Every page has its own icon.
+
 ## The folk of the wood
 
 Tap a tree and someone comes out of it for a few seconds: a dryad rising

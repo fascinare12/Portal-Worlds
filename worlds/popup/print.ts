@@ -21,7 +21,6 @@ const foldLine = 'fill="none" stroke="#222" stroke-width="0.04" stroke-dasharray
 const glue = 'fill="#d9d4c8" stroke="#888" stroke-width="0.03"';
 const label = (x: number, y: number, text: string, size = 0.42) => `<text x="${n(x)}" y="${n(y)}" font-size="${size}" text-anchor="middle" font-family="sans-serif" fill="#333">${text}</text>`;
 const picture = (art: string, x: number, y: number, w: number, h: number, extra = '') => `<image href="${urlOf(art)}" xlink:href="${urlOf(art)}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="none" ${extra}/>`;
-const sheet = (w: number, h: number, inner: string, caption: string) => `<figure class="sheet"><figcaption>${caption}</figcaption><svg xmlns="http://www.w3.org/2000/svg" width="${n(w)}cm" height="${n(h)}cm" viewBox="0 0 ${n(w)} ${n(h)}">${inner}</svg></figure>`;
 
 /** Where a point of the open book is on the printed spread: the spine down the middle, the reader at the bottom. */
 const sx = (x: number) => W + x;
@@ -186,27 +185,111 @@ function net(p: Piece, name: string): { svg: string; w: number; h: number; note:
 }
 
 /** Everything needed to make the book, as sheets to print. */
+/** One side of a sheet of paper, as wide and tall as the open book, with a line of small print above it. */
+const PAGE_W = 2 * W;
+const PAGE_H = L;
+const page = (inner: string, caption = '') => `<section class="pg"><p class="cap">${caption}&nbsp;</p>${inner}</section>`;
+const BLANK = '<section class="pg blank"><p class="cap">This side is left blank on purpose.</p></section>';
+
+/**
+ * Everything needed to make the book, as pages to print on both sides of the paper.
+ *
+ * It comes in three parts, each a whole number of sheets:
+ *
+ * 1. How to make it.
+ * 2. The book itself, laid out so that the sheets fold in half and nest inside one another: the first
+ *    sheet has the back and front covers outside and the second and second-last pages inside, the next
+ *    sheet the third and third-last, and so on. The two pages of a spread are therefore on different
+ *    sheets, and meet at the fold when the sheets are nested.
+ * 3. The pieces to cut out, each sheet with nothing on its back, so that cutting one out spoils nothing.
+ */
 export function sheets(title: string, spreads: Spread[], lines: string[] = [], cover: Spread | null = null, backs: (string | undefined)[] = []): string {
-  let out = `<header class="sheet"><h1>${title}</h1><p><b>Print at 100% (not "fit to page")</b>, on card or heavy paper if you have it. A whole spread is ${2 * W} cm by ${L} cm.</p>
-    <p><span class="k cut"></span> cut &nbsp; <span class="k fold"></span> fold &nbsp; <span class="k glue"></span> glue here</p>
-    <p>For each spread: cut out the pages and fold them down the middle. Cut out the pieces. Each grey tab has a letter; glue it on the grey patch with the same letter. For pieces that go on both pages, glue one side, then shut the book on the other so it finds its own place.</p></header>`;
-  if (cover) {
-    // The front cover: the stickers where they were put, and the title. Glue it to the outside of the first spread.
-    const inner = `<rect x="0" y="0" width="${W}" height="${L}" ${cutLine}/>` + label(W / 2, 2.6, title, 0.9) + cover.pieces.map((p) => picture(p.art, W / 2 + p.x - p.w / 2, L / 2 + p.z - p.h / 2, p.w, p.h)).join('');
-    out += sheet(W, L, inner, 'The front cover. Glue it on the outside of the first spread, on the right-hand half.');
-  }
+  // ---- The pages of the book, in reading order ----
+  const leaves: { inner: string; name: string }[] = [];
+  const coverArt = label(W / 2, 2.6, title, 0.9) + (cover ? cover.pieces.map((p) => picture(p.art, W / 2 + p.x - p.w / 2, L / 2 + p.z - p.h / 2, p.w, p.h)).join('') : '');
+  leaves.push({ inner: coverArt, name: 'front cover' });
+  const nets: { svg: string; w: number; h: number; caption: string }[] = [];
+  const notes: string[] = [];
   spreads.forEach((spread, s) => {
-    const names = spread.pieces.map((_, i) => LETTERS[i % LETTERS.length]);
+    // A piece's name carries its spread's number, since the two halves of a printed sheet belong to different spreads.
+    const names = spread.pieces.map((_, i) => `${s + 1}${LETTERS[i % LETTERS.length]}`);
     const back = backs[s] ? `<image href="${backs[s]}" xlink:href="${backs[s]}" x="0" y="0" width="${2 * W}" height="${L}" preserveAspectRatio="none"/>` : '';
-    out += sheet(2 * W, L, back + base(spread, names), `Spread ${s + 1}: the pages${lines[s] ? `. <i>${lines[s]}</i>` : ''}`);
-    const notes: string[] = [];
+    const whole = back + base(spread, names);
+    // Each half of the spread is its own page: the same drawing, seen through a window half as wide.
+    for (const [side, from] of [['left', 0], ['right', W]] as const) leaves.push({ inner: `<svg x="0" y="0" width="${W}" height="${L}" viewBox="${from} 0 ${W} ${L}">${whole}</svg>`, name: `spread ${s + 1}, ${side}` });
+    const here: string[] = [];
     spread.pieces.forEach((p, i) => {
       const made = net(p, names[i]);
       if (!made) return;
-      out += sheet(made.w, made.h, made.svg, `Spread ${s + 1}, piece ${names[i]}`);
-      notes.push(made.note);
+      nets.push({ svg: made.svg, w: made.w, h: made.h, caption: `Piece ${names[i]}, for spread ${s + 1}` });
+      here.push(made.note);
     });
-    if (notes.length) out += `<ol class="sheet notes">${notes.map((t) => `<li>${t}</li>`).join('')}</ol>`;
+    if (here.length) notes.push(`<b>Spread ${s + 1}${lines[s] ? `</b> <i>${lines[s]}</i>` : '</b>'}`, ...here);
+  });
+  // Folded sheets hold four pages each. If the book does not fill them, the spare pages go at the end.
+  let spare = 0;
+  while ((leaves.length + 1) % 4 !== 0) leaves.push({ inner: spare++ === 0 ? label(W / 2, L / 2, 'The End', 0.9) : '', name: 'spare' });
+  leaves.push({ inner: '', name: 'back cover' });
+
+  // ---- How to make it ----
+  const count = leaves.length / 4;
+  const intro = `<h1>${title}</h1>
+    <p><b>Print on both sides of the paper, flipping on the short edge, at 100% (not "fit to page").</b> Card or heavy paper is best.</p>
+    <p><span class="k cut"></span> cut &nbsp; <span class="k fold"></span> fold &nbsp; <span class="k glue"></span> glue here</p>
+    <ol><li>These instructions come first. Keep them out.</li>
+    <li>The next ${count === 1 ? 'sheet is' : `${count} sheets are`} the book. Cut each along its outside edge. Fold each in half along the dashed line, with the side marked "front" outwards. Nest them inside one another in order, sheet 1 on the outside. Staple or sew along the fold.</li>
+    <li>The sheets after that are the pieces, each with a blank back. Cut them out.</li>
+    <li>Each grey tab on a piece has a letter. Glue it on the grey patch with the same letter, on the spread named beside the piece. For a piece that goes on both pages, glue one side, then shut the book on the other so that it finds its own place.</li></ol>`;
+  const texts: string[] = [];
+  const per = 11;
+  let rest = notes.slice();
+  texts.push(intro + (rest.length ? `<ul class="notes">${rest.splice(0, 5).map((t) => `<li>${t}</li>`).join('')}</ul>` : ''));
+  while (rest.length) texts.push(`<ul class="notes">${rest.splice(0, per).map((t) => `<li>${t}</li>`).join('')}</ul>`);
+  rest = [];
+  let out = texts.map((t) => `<section class="pg text">${t}</section>`).join('');
+  if (texts.length % 2) out += BLANK;
+
+  // ---- The book, sheet by sheet ----
+  const side = (left: number, right: number, caption: string): string => {
+    // Each page says, small, in its outer bottom corner, which page of the book it is.
+    const draw = (leaf: { inner: string; name: string }, x: number) => `<g transform="translate(${x} 0)">${leaf.inner}<text x="${x === 0 ? 0.3 : W - 0.3}" y="${L - 0.25}" font-size="0.3" text-anchor="${x === 0 ? 'start' : 'end'}" font-family="sans-serif" fill="#999">${leaf.name}</text></g>`;
+    return page(`<svg xmlns="http://www.w3.org/2000/svg" width="${PAGE_W}cm" height="${PAGE_H}cm" viewBox="0 0 ${PAGE_W} ${PAGE_H}">${draw(leaves[left], 0)}${draw(leaves[right], W)}<rect x="0" y="0" width="${PAGE_W}" height="${PAGE_H}" ${cutLine}/><path d="M${W} 0V${L}" ${foldLine}/></svg>`, `${caption}: ${leaves[left].name} | ${leaves[right].name}`);
+  };
+  const last = leaves.length - 1;
+  for (let i = 0; i < count; i++) {
+    // Outside: a late page on the left and an early one on the right. Inside: the next early page on the left, the next late one on the right.
+    out += side(last - 2 * i, 2 * i, `Book sheet ${i + 1} of ${count}, front`);
+    out += side(2 * i + 1, last - 2 * i - 1, `Book sheet ${i + 1} of ${count}, back`);
+  }
+
+  // ---- The pieces: packed onto sheets in rows, each sheet with a blank back ----
+  const gap = 0.35;
+  const capH = 0.45;
+  const rows: string[][] = [[]];
+  let x = 0;
+  let y = 0;
+  let tall = 0;
+  for (const piece of nets) {
+    if (x > 0 && x + piece.w > PAGE_W) {
+      x = 0;
+      y += tall + gap;
+      tall = 0;
+    }
+    if (y > 0 && y + piece.h + capH > PAGE_H) {
+      rows.push([]);
+      x = 0;
+      y = 0;
+      tall = 0;
+    }
+    const long = piece.w > PAGE_W || piece.h + capH > PAGE_H;
+    rows[rows.length - 1].push(`<figure style="left:${n(x)}cm;top:${n(y)}cm"><figcaption>${piece.caption}${long ? ' (too big for one sheet: make it smaller in the book)' : ''}</figcaption><svg xmlns="http://www.w3.org/2000/svg" width="${n(piece.w)}cm" height="${n(piece.h)}cm" viewBox="0 0 ${n(piece.w)} ${n(piece.h)}">${piece.svg}</svg></figure>`);
+    x += piece.w + gap;
+    tall = Math.max(tall, piece.h + capH);
+  }
+  const filled = rows.filter((r) => r.length);
+  filled.forEach((r, i) => {
+    out += `<section class="pg pieces"><p class="cap">Pieces, sheet ${i + 1} of ${filled.length}&nbsp;</p><div class="lay">${r.join('')}</div></section>`;
+    if (i < filled.length - 1) out += BLANK;
   });
   return out;
 }
