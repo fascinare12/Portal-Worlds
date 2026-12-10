@@ -63,11 +63,18 @@ li { margin-bottom: 5px; font-size: 15px; }
 #name:focus { outline: none; border-bottom-color: #8a3324; }
 .end h2 { font-size: 28px; }
 
+/* The way to the list of chapters. */
+#chapters { position: absolute; top: 14px; left: 66px; z-index: 3; height: 40px; padding: 0 16px; border-radius: 20px; background: #ecdcb2; border: 1px solid #6b4a22; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); font-style: italic; }
+.chapter { border-top: 1px solid #b89f6a; padding: 2px 0 10px; }
+.chapter h3 { margin-top: 10px; }
+.chapter p { margin: 0; }
+.acts small { color: #6b5536; font-style: italic; }
 /* A carried thing, taken out to be looked at. */
 button.thing { background: none; border: 0; padding: 0; color: #8a3324; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
 button.thing:hover, button.thing:focus-visible { background: none; color: #5f2218; text-decoration-style: solid; }
 #reader { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 10, 6, 0.72); }
 #reader[hidden] { display: none; }
+#reader .card { max-height: calc(100dvh - 32px); overflow-y: auto; }
 .card { max-width: 440px; max-height: 86vh; overflow-y: auto; transform: rotate(-0.5deg); }
 
 /* A narrow screen: the map above, the writing below. */
@@ -75,6 +82,7 @@ button.thing:hover, button.thing:focus-visible { background: none; color: #5f221
   body { grid-template-columns: 1fr; grid-template-rows: 48vh minmax(0, 1fr); }
   #scroll { padding: 6px; }
   #home { width: 34px; height: 34px; top: 4px; left: 4px; }
+  #chapters { top: 4px; left: 44px; height: 34px; padding: 0 12px; font-size: 15px; }
   #size { top: 4px; right: 8px; }
   #size button { width: 34px; height: 34px; font-size: 20px; }
   #panel { padding: 8px 8px 40px; }

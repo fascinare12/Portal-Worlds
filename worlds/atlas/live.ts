@@ -1,4 +1,4 @@
-import { DOORS } from './hall';
+import { doors } from './draw';
 import { place, walk } from './draw';
 
 /**
@@ -338,7 +338,7 @@ export function stage(svg: SVGSVGElement, cast: Part[], now: number, walked: boo
       a.g.style.display = part.show ? '' : 'none';
       stand(a);
     } else if (a.room !== part.at) {
-      const door = DOORS.find((d) => (d.a === a!.room && d.b === part.at) || (d.b === a!.room && d.a === part.at));
+      const door = doors().find((d) => (d.a === a!.room && d.b === part.at) || (d.b === a!.room && d.a === part.at));
       a.part = part;
       if (walked && door && (seen(a.room) || seen(part.at))) {
         const line = walk(a.room, part.at);
