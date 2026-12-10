@@ -533,7 +533,13 @@ function say(x: number, y: number, text: string, alpha: number): void {
   g.shadowBlur = 8;
   g.shadowOffsetY = 3;
   g.beginPath();
-  g.roundRect(left, top, w, h, 8);
+  // A box with rounded corners, drawn by hand: older browsers cannot round them for themselves.
+  g.moveTo(left + 8, top);
+  g.arcTo(left + w, top, left + w, top + h, 8);
+  g.arcTo(left + w, top + h, left, top + h, 8);
+  g.arcTo(left, top + h, left, top, 8);
+  g.arcTo(left, top, left + w, top, 8);
+  g.closePath();
   g.fill();
   g.shadowColor = 'transparent';
   g.stroke();
