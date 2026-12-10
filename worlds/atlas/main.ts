@@ -161,6 +161,7 @@ function finish(): void {
     <p class="quiet">Chapter two, Low Harrow, is not drawn yet.</p>
     <div class="row"><button data-do="again" class="go">Begin the night again</button></div></div>`;
   drawMap([]);
+  panel.scrollTop = 0;
 }
 
 // ---- What is shown ----
@@ -233,6 +234,8 @@ function go(to: string): void {
   said = '';
   step(to, false);
   draw();
+  // A new room is read from the top.
+  panel.scrollTop = 0;
 }
 
 panel.addEventListener('click', (e) => {
@@ -248,7 +251,9 @@ panel.addEventListener('click', (e) => {
   if (b.dataset.do === 'again') return opening(kept.name);
   if (b.dataset.do === 'unfold') {
     begin(kept.name);
-    return draw();
+    draw();
+    panel.scrollTop = 0;
+    return;
   }
   if (b.dataset.do === 'name') {
     const name = (el<HTMLInputElement>('name').value || '').trim().slice(0, 24);
@@ -285,6 +290,7 @@ function opening(name: string): void {
   panel.innerHTML = `<div class="leaf"><p class="kicker">Chapter one · The Hall</p><h2>The night she went</h2>${OPENING(name).map((t) => `<p>${esc(t)}</p>`).join('')}
     <p class="quiet">You have until dawn: six bells. Find out where she went, and get out of the Hall.</p>
     <div class="row"><button data-do="unfold" class="go">Unfold the map</button></div></div>`;
+  panel.scrollTop = 0;
 }
 
 el('home').onclick = () => {
