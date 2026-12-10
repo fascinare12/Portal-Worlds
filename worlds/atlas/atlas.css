@@ -1,19 +1,34 @@
 /* The Unfinished Map: a sheet of old parchment on a dark desk, and a leaf of writing beside it. */
 html, body { margin: 0; height: 100%; }
 body { display: grid; grid-template-columns: minmax(0, 1fr) 400px; background: #1f1712; color: #2c1f12; font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; font-size: 16.5px; line-height: 1.45; overflow: hidden; }
-#desk { position: relative; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px; background: radial-gradient(ellipse at 50% 40%, #3a2a1e, #1a120d 78%); }
+#desk { position: relative; min-width: 0; min-height: 0; background: radial-gradient(ellipse at 50% 40%, #3a2a1e, #1a120d 78%); }
 #home { position: absolute; top: 12px; left: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; z-index: 3; cursor: pointer; background: radial-gradient(circle, #fff 0%, #8fd49a 45%, #4f9a5c 100%); box-shadow: 0 0 14px #8fd49a; }
-#map { display: block; max-width: 100%; max-height: 100%; aspect-ratio: 1000 / 760; height: 100%; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7), 0 2px 0 rgba(255, 240, 200, 0.25) inset; transform: rotate(-0.6deg); font-family: inherit; }
-#map text { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; pointer-events: none; }
+/* The sheet can be made larger than the desk, and moved about on it. */
+#scroll { position: absolute; inset: 0; overflow: auto; display: flex; padding: 12px; box-sizing: border-box; cursor: grab; scrollbar-color: #6b4a22 transparent; }
+#scroll.pulling { cursor: grabbing; user-select: none; }
+#sheet { position: relative; flex: none; margin: auto; aspect-ratio: 1000 / 760; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7); }
+#sheet.folded { box-shadow: none; }
+#map, #live { position: absolute; inset: 0; width: 100%; height: 100%; display: block; font-family: inherit; }
+#live { pointer-events: none; will-change: transform; }
+#map text, #live text { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; pointer-events: none; }
+#size { position: absolute; top: 12px; right: 18px; z-index: 3; display: flex; gap: 6px; }
+#size button { width: 40px; height: 40px; padding: 0; text-align: center; font-size: 24px; line-height: 1; border-radius: 50%; background: #ecdcb2; border: 1px solid #6b4a22; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+#size button:disabled { opacity: 0.4; cursor: default; }
+/* Unfolding: the packet opens down its length, then out to either side. */
+#sheet.unfolding { animation: unfold 1.6s ease-in-out both; }
+@keyframes unfold { 0% { clip-path: inset(25% 33.3% 25% 33.3%); } 45% { clip-path: inset(0 33.3% 0 33.3%); } 100% { clip-path: inset(0 0 0 0); } }
 /* A room that can be gone to. */
 #map .go { cursor: pointer; animation: beckon 1.6s infinite ease-in-out; }
 @keyframes beckon { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.35; } }
-/* A room drawn for the first time: the ink runs round it. */
-#map .fresh rect { stroke-dasharray: 1; stroke-dashoffset: 1; animation: run 1.3s ease-out forwards; fill-opacity: 0; }
-@keyframes run { to { stroke-dashoffset: 0; fill-opacity: 1; } }
-/* Footprints being trodden now, one after another. */
-#map .step { opacity: 0; animation: tread 0.25s ease-out forwards; }
+/* A room drawn for the first time: the ink runs round its walls, and then the rest comes up. */
+#map .wall.fresh { stroke-dasharray: 1; stroke-dashoffset: 1; animation: run 1.3s ease-out forwards; }
+#map .floor.fresh, #map .things.fresh, #map .parapet.fresh { opacity: 0; animation: tread 0.9s 0.5s ease-out forwards; }
+#sheet.unfolding .fresh { animation-delay: 1.5s !important; }
+@keyframes run { to { stroke-dashoffset: 0; } }
 @keyframes tread { to { opacity: 1; } }
+/* A footprint that has been walked on from. */
+#live .gone { animation: lift 3.5s ease-in forwards; }
+@keyframes lift { to { opacity: 0; } }
 
 /* The leaf of writing. */
 #panel { overflow-y: auto; padding: 16px 14px 40px; box-sizing: border-box; background: #2a1f17; }
@@ -30,6 +45,7 @@ p { margin: 0 0 10px; }
 .bells i.now { background: #c9a43f; }
 .warn { color: #8a3324; font-weight: bold; }
 .said { padding: 8px 12px; border-left: 3px solid #8a3324; background: rgba(138, 51, 36, 0.07); font-style: italic; }
+.also { font-size: 15px; color: #4a3320; font-style: italic; }
 .near { font-size: 15px; color: #4a3320; padding: 6px 10px; border: 1px dashed #8a6a3a; }
 .acts { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
 button { font: inherit; text-align: left; color: #2c1f12; background: rgba(255, 248, 225, 0.6); border: 1px solid #a88a54; border-radius: 3px; padding: 8px 12px; cursor: pointer; }
@@ -49,9 +65,10 @@ li { margin-bottom: 5px; font-size: 15px; }
 
 /* A narrow screen: the map above, the writing below. */
 @media (max-aspect-ratio: 1/1) {
-  body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  #desk { display: block; padding: 6px; }
-  #map { height: auto; width: 100%; max-height: none; transform: none; }
+  body { grid-template-columns: 1fr; grid-template-rows: 48vh minmax(0, 1fr); }
+  #scroll { padding: 6px; }
   #home { width: 34px; height: 34px; top: 4px; left: 4px; }
+  #size { top: 4px; right: 8px; }
+  #size button { width: 34px; height: 34px; font-size: 20px; }
   #panel { padding: 8px 8px 40px; }
 }

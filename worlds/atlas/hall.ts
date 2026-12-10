@@ -51,20 +51,23 @@ export interface Act {
   go(s: State): string;
 }
 
+// The Hall is drawn as three plans on one sheet: the upper floor at the top, with the leads along its north
+// side; the principal floor in the middle, with the courtyard to the south; and the cellars at the bottom right.
+// Rooms on one floor share their walls. A stair joins a room to the one drawn directly above or below it.
 export const PLACES: Place[] = [
-  { id: 'leads', name: 'The Leads', x: 70, y: 46, w: 860, h: 56, hide: 'behind a chimney stack' },
-  { id: 'garret', name: "Apprentices' Garret", x: 70, y: 150, w: 190, h: 110, hide: 'under the eaves, where the roof comes down to the floor' },
-  { id: 'landing', name: 'The Landing', x: 330, y: 160, w: 130, h: 90 },
-  { id: 'drafting', name: 'The Drafting Hall', x: 540, y: 150, w: 270, h: 110, hide: 'between two plan chests' },
-  { id: 'study', name: "Maren's Study", x: 70, y: 320, w: 200, h: 120, hide: 'under the desk, with the chair pulled in' },
-  { id: 'gallery', name: 'The Long Gallery', x: 330, y: 335, w: 330, h: 80, hide: 'behind the curtain of a window seat' },
-  { id: 'atlas', name: 'The Atlas Room', x: 730, y: 310, w: 200, h: 140, hide: 'under the great plan table' },
-  { id: 'warden', name: "The Warden's Office", x: 70, y: 500, w: 190, h: 110 },
-  { id: 'hall', name: 'The Great Hall', x: 330, y: 490, w: 250, h: 130 },
-  { id: 'kitchens', name: 'The Kitchens', x: 650, y: 510, w: 180, h: 100, hide: 'in the pantry, among the hanging hams' },
-  { id: 'courtyard', name: 'The Courtyard', x: 345, y: 672, w: 220, h: 62, hide: 'in the well-house' },
-  { id: 'cellars', name: 'The Cellars', x: 650, y: 664, w: 160, h: 70, hide: 'behind the great tuns' },
-  { id: 'rivergate', name: 'The River Gate', x: 862, y: 672, w: 96, h: 58 },
+  { id: 'leads', name: 'The Leads', x: 60, y: 28, w: 700, h: 46, hide: 'behind a chimney stack' },
+  { id: 'garret', name: "Apprentices' Garret", x: 60, y: 74, w: 190, h: 126, hide: 'under the eaves, where the roof comes down to the floor' },
+  { id: 'landing', name: 'The Landing', x: 250, y: 74, w: 130, h: 126 },
+  { id: 'drafting', name: 'The Drafting Hall', x: 380, y: 74, w: 180, h: 126, hide: 'between two plan chests' },
+  { id: 'study', name: "Maren's Study", x: 60, y: 250, w: 190, h: 150, hide: 'under the desk, with the chair pulled in' },
+  { id: 'gallery', name: 'The Long Gallery', x: 250, y: 250, w: 310, h: 80, hide: 'behind the curtain of a window seat' },
+  { id: 'atlas', name: 'The Atlas Room', x: 560, y: 250, w: 200, h: 150, hide: 'under the great plan table' },
+  { id: 'warden', name: "The Warden's Office", x: 60, y: 400, w: 190, h: 160 },
+  { id: 'hall', name: 'The Great Hall', x: 250, y: 330, w: 310, h: 230 },
+  { id: 'kitchens', name: 'The Kitchens', x: 560, y: 400, w: 200, h: 160, hide: 'in the pantry, among the hanging hams' },
+  { id: 'courtyard', name: 'The Courtyard', x: 250, y: 560, w: 310, h: 140, hide: 'in the well-house' },
+  { id: 'cellars', name: 'The Cellars', x: 600, y: 612, w: 190, h: 110, hide: 'behind the great tuns' },
+  { id: 'rivergate', name: 'The River Gate', x: 790, y: 632, w: 110, h: 70 },
 ];
 
 export const DOORS: Door[] = [
@@ -82,7 +85,7 @@ export const DOORS: Door[] = [
   { a: 'garret', b: 'leads', secret: 'window' },
   { a: 'leads', b: 'atlas', secret: 'skylight' },
   { a: 'study', b: 'warden', secret: 'press' },
-  { a: 'drafting', b: 'cellars', secret: 'shaft', path: [[695, 260], [695, 472], [615, 472], [615, 642], [700, 642], [700, 664]] },
+  { a: 'drafting', b: 'cellars', secret: 'shaft', path: [[552, 200], [552, 236], [563, 250], [563, 560], [612, 588], [612, 612]] },
 ];
 
 /** What can be known, as it is written in the margin of the map. */
@@ -124,6 +127,34 @@ export const WALKERS: Walker[] = [
   { id: 'tobin', name: 'Tobin Reck', round: ['drafting'] },
   { id: 'nameless', name: null, round: NAMELESS },
 ];
+
+/** Something else the map can see walking: the people and animals of the Hall who have no part in the night's business. */
+export interface Roamer {
+  id: string;
+  /** What the map writes beside them. Null for the ones too small to be worth a name. */
+  name: string | null;
+  kind: 'stick' | 'bare' | 'cat' | 'hound' | 'mouse' | 'bird' | 'duck';
+  mood: 'potter' | 'prowl' | 'scurry' | 'hop';
+  /** The rooms they go between, and how many ticks they stay in each. Each room is next door to the one before. */
+  round: string[];
+  hold: number;
+  /** What is said of them when you are in the same room. */
+  note?: string;
+}
+export const ROAMERS: Roamer[] = [
+  { id: 'pellam', name: 'Old Pellam', kind: 'stick', mood: 'potter', round: ['drafting', 'landing', 'gallery', 'landing'], hold: 4, note: 'Old Pellam is here, tapping along with his stick. He has been deaf for twenty years and all but blind for ten, and he walks the Hall every night of his life. He does not know you are there.' },
+  { id: 'pip', name: 'Pip', kind: 'bare', mood: 'potter', round: ['kitchens', 'cellars'], hold: 5, note: 'Pip the boot-boy is here, barefoot, with an apple in each hand that he ought not to have. He looks at you. You look at him. Neither of you has seen the other.' },
+  { id: 'smudge', name: 'Smudge', kind: 'cat', mood: 'prowl', round: ['kitchens', 'hall', 'gallery', 'study', 'gallery', 'atlas', 'gallery', 'hall'], hold: 3, note: 'Smudge, the kitchen cat, is here, and takes no notice of you whatever.' },
+  { id: 'tally', name: 'Tally', kind: 'hound', mood: 'potter', round: ['courtyard'], hold: 1, note: 'Tally the yard dog lifts a head, knows you, and puts it down again.' },
+  { id: 'mouse1', name: null, kind: 'mouse', mood: 'scurry', round: ['garret'], hold: 1 },
+  { id: 'mouse2', name: null, kind: 'mouse', mood: 'scurry', round: ['cellars'], hold: 1 },
+  { id: 'mouse3', name: null, kind: 'mouse', mood: 'scurry', round: ['cellars', 'kitchens'], hold: 6 },
+  { id: 'mouse4', name: null, kind: 'mouse', mood: 'scurry', round: ['drafting'], hold: 1 },
+  { id: 'bird1', name: null, kind: 'bird', mood: 'hop', round: ['leads'], hold: 1 },
+  { id: 'bird2', name: null, kind: 'bird', mood: 'hop', round: ['leads'], hold: 1 },
+  { id: 'duck', name: null, kind: 'duck', mood: 'hop', round: ['rivergate'], hold: 1 },
+];
+export const roams = (r: Roamer, tick: number): string => r.round[Math.floor(tick / r.hold) % r.round.length];
 
 export const asleep = (tick: number) => tick >= 12 && tick < 24;
 /** Where a walker is at a given tick. */
