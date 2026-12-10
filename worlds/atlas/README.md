@@ -62,7 +62,15 @@ where, and nothing else, from anybody.
 
 - `hall.ts`: chapter one. Its rooms, doors, walkers and their rounds, and
   everything that is found and said.
-- `draw.ts`: the sheet: parchment, rooms, ways, footprints.
+- `draw.ts`: the sheet, drawn as a floor plan: one plan to each floor, shared
+  hatched walls, doors with their swing, stairs as treads, a little furniture.
+  Also the folded packet the map starts as.
+- `live.ts`: whoever is walking. A second sheet laid over the first, on which
+  everybody is a set of footprints laid down and fading as they go. People pace
+  or potter in the room they are in; the Hall's other inhabitants (an old man
+  with a stick, a barefoot boot-boy, a cat, a yard dog, mice, pigeons, a duck)
+  each leave their own kind of print and take no part in the story. Nobody
+  changes rooms except when the reader takes a step.
 - `main.ts`: the rules of play shared by every chapter, and the controls.
 - `atlas.css`, `index.html`.
 - In the wood: pool 1 in `src/world/layout.ts`.

@@ -1,7 +1,9 @@
 import './atlas.css';
-import { bare, render } from './draw';
+import { folded, place as placed, render } from './draw';
 import type { View } from './draw';
-import { CARRY, DOORS, KNOW, OPENING, PLACES, WALKERS, acts, asleep, carried, caught, dawn, ending, hour, look, nameless, ticksLeft, turnedBack, whereIs } from './hall';
+import { clear, stage, where } from './live';
+import type { Kind, Mood, Part } from './live';
+import { CARRY, DOORS, KNOW, OPENING, PLACES, ROAMERS, WALKERS, acts, asleep, carried, caught, dawn, ending, hour, look, nameless, roams, ticksLeft, turnedBack, whereIs } from './hall';
 import type { Act, State } from './hall';
 
 /**
@@ -16,6 +18,9 @@ import type { Act, State } from './hall';
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const svg = document.getElementById('map') as unknown as SVGSVGElement;
+const live = document.getElementById('live') as unknown as SVGSVGElement;
+const scroll = el('scroll');
+const sheet = el('sheet');
 const panel = el('panel');
 
 // ---- What is kept ----
@@ -31,13 +36,8 @@ interface Kept {
   endings: string[];
   /** The night in progress, if there is one. */
   run: State | null;
-  trails: Trail[];
-}
-interface Trail {
-  id: string;
-  from: string;
-  to: string;
-  tick: number;
+  /** How large the reader likes the sheet. */
+  zoom?: number;
 }
 const START = ['garret', 'landing', 'gallery', 'study'];
 const SECRETS = DOORS.filter((d) => d.secret).map((d) => d.secret!);
@@ -46,12 +46,12 @@ function load(): Kept {
     const raw = localStorage.getItem(STORE);
     if (raw) {
       const k = JSON.parse(raw) as Kept;
-      if (Array.isArray(k.ink)) return { name: k.name ?? '', ink: k.ink, secrets: k.secrets ?? [], endings: k.endings ?? [], run: k.run ?? null, trails: k.trails ?? [] };
+      if (Array.isArray(k.ink)) return { name: k.name ?? '', ink: k.ink, secrets: k.secrets ?? [], endings: k.endings ?? [], run: k.run ?? null, zoom: k.zoom };
     }
   } catch {
     // Private windows: it still plays, it is just not remembered.
   }
-  return { name: '', ink: [], secrets: [], endings: [], run: null, trails: [] };
+  return { name: '', ink: [], secrets: [], endings: [], run: null };
 }
 const kept = load();
 function keep(): void {
@@ -63,7 +63,8 @@ function keep(): void {
 }
 
 let s: State;
-let trails: Trail[] = [];
+/** True for the one drawing that follows a step, so that everybody is seen to walk it. */
+let walked = false;
 let fresh = new Set<string>();
 /** What the last thing done led to, read out above the room. */
 let said = '';
@@ -92,7 +93,7 @@ function begin(name: string): void {
   s = { name, at: 'garret', tick: 0, hidden: false, know: kept.secrets.filter((k) => SECRETS.includes(k)), carry: ['map', 'note'], flags: {}, where: {}, was: {}, };
   place();
   s.was = { ...s.where };
-  trails = [];
+  clear();
   fresh = new Set(START.filter((id) => !kept.ink.includes(id)));
   for (const id of START) ink(id);
   said = '';
@@ -101,7 +102,6 @@ function begin(name: string): void {
 }
 function save(): void {
   kept.run = s;
-  kept.trails = trails;
   for (const k of s.know) if (SECRETS.includes(k) && !kept.secrets.includes(k)) kept.secrets.push(k);
   keep();
 }
@@ -114,12 +114,11 @@ function step(to: string | null, hide: boolean): void {
   s.hidden = hide;
   s.tick++;
   place();
-  if (to) trails.push({ id: 'you', from, to, tick: s.tick });
+  walked = true;
   for (const w of WALKERS) {
     const a = s.was[w.id];
     const b = s.where[w.id];
     if (a === b || (w.id === 'tobin' && s.flags.ally)) continue;
-    trails.push({ id: w.id, from: a, to: b, tick: s.tick });
     // Somebody who walks through a wall, in a room the map can see, has shown you where the door is.
     const door = DOORS.find((d) => (d.a === a && d.b === b) || (d.a === b && d.b === a));
     if (door?.secret && !s.know.includes(door.secret) && (inked(a) || inked(b))) {
@@ -127,7 +126,6 @@ function step(to: string | null, hide: boolean): void {
       said += ` On the map, a pair of footprints with no name walks straight through a wall. ${KNOW[door.secret]}`;
     }
   }
-  trails = trails.filter((t) => s.tick - t.tick < 3);
   ink(s.at);
 
   // Who has found you?
@@ -136,7 +134,6 @@ function step(to: string | null, hide: boolean): void {
   if ((warden === s.at || crossed) && !s.hidden) {
     said = caught(s);
     place();
-    trails = [];
   } else if (s.at === 'hall' && s.where.bram === 'hall' && !asleep(s.tick) && !s.hidden) {
     said = turnedBack(s);
     place();
@@ -175,12 +172,85 @@ function drawMap(moves: string[]): void {
     fresh,
     know: s.know,
     moves,
-    you: { at: s.at, name: s.name, hidden: s.hidden, with: s.flags.ally ? 'Tobin Reck' : null },
-    others: WALKERS.map((w) => ({ id: w.id, name: w.name, at: s.where[w.id] })),
-    trails: trails.map((t) => ({ name: t.id === 'you' ? s.name : (WALKERS.find((w) => w.id === t.id)?.name ?? null), you: t.id === 'you', from: t.from, to: t.to, age: s.tick - t.tick })),
   };
   svg.innerHTML = render(view);
+  sheet.classList.remove('folded');
+  isFolded = false;
+  fit();
+  // Everybody the map can see, and how each of them carries themselves.
+  const cast: Part[] = [{ id: 'you', name: s.name, kind: 'boot', mood: 'still', at: s.at, show: true, colour: '#1d130b', you: true, faded: s.hidden, tag: s.hidden ? 'hidden' : '' }];
+  for (const w of WALKERS) {
+    const at = s.where[w.id];
+    const dozing = w.id === 'bram' && asleep(s.tick);
+    const mood: Mood = w.id === 'warden' ? (at === 'warden' ? 'shuffle' : 'pace') : w.id === 'bram' ? (dozing ? 'still' : 'pace') : w.id === 'tobin' ? 'shuffle' : 'potter';
+    const kind: Kind = w.id === 'bram' ? 'big' : 'boot';
+    cast.push({ id: w.id, name: w.name, kind, mood, at, show: inked(at), colour: w.name ? '#3b2a1a' : '#6a6055', tag: dozing ? 'asleep' : '' });
+  }
+  for (const r of ROAMERS) {
+    const at = roams(r, s.tick);
+    cast.push({ id: r.id, name: r.name, kind: r.kind, mood: r.mood, at, show: inked(at), colour: '#4a3826' });
+  }
+  stage(live, cast, s.tick, walked, inked);
+  walked = false;
 }
+
+// ---- How large the sheet is, and where it is looked at ----
+
+const ZOOMS = [1, 1.5, 2, 2.75, 3.5];
+const narrow = window.matchMedia('(max-aspect-ratio: 1/1)');
+let zoom = ZOOMS.includes(kept.zoom ?? 0) ? kept.zoom! : narrow.matches ? 2 : 1;
+let isFolded = true;
+/** Sizes the sheet: at its smallest the whole of it is in view, and each size up is that much larger, to be moved about. */
+function fit(): void {
+  const w = scroll.clientWidth - 24;
+  const h = scroll.clientHeight - 24;
+  const whole = Math.max(220, Math.min(w, (h * 1000) / 760));
+  sheet.style.width = `${Math.round(whole * (isFolded ? Math.max(1, Math.min(zoom, 1.5)) : zoom))}px`;
+}
+/** Brings the room the reader is in to the middle of what can be seen. */
+function centre(smooth: boolean): void {
+  const p = placed(s.at);
+  const k = sheet.offsetWidth / 1000;
+  const [x, y] = isFolded ? [500, 380] : [p.x + p.w / 2, p.y + p.h / 2];
+  scroll.scrollTo({ left: sheet.offsetLeft + x * k - scroll.clientWidth / 2, top: sheet.offsetTop + y * k - scroll.clientHeight / 2, behavior: smooth ? 'smooth' : 'auto' });
+}
+function resize(by: number): void {
+  const i = Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + by));
+  zoom = ZOOMS[i];
+  kept.zoom = zoom;
+  keep();
+  fit();
+  centre(false);
+  el<HTMLButtonElement>('smaller').disabled = i === 0;
+  el<HTMLButtonElement>('larger').disabled = i === ZOOMS.length - 1;
+}
+el('smaller').onclick = () => resize(-1);
+el('larger').onclick = () => resize(1);
+window.addEventListener('resize', () => {
+  fit();
+  centre(false);
+});
+// With a mouse, the sheet can be taken hold of and pulled about.
+let pull: { x: number; y: number; left: number; top: number; moved: boolean } | null = null;
+scroll.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button === 0) pull = { x: e.clientX, y: e.clientY, left: scroll.scrollLeft, top: scroll.scrollTop, moved: false };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!pull) return;
+  if (Math.hypot(e.clientX - pull.x, e.clientY - pull.y) > 5) pull.moved = true;
+  if (pull.moved) {
+    scroll.scrollLeft = pull.left - (e.clientX - pull.x);
+    scroll.scrollTop = pull.top - (e.clientY - pull.y);
+    scroll.classList.add('pulling');
+  }
+});
+window.addEventListener('pointerup', () => {
+  const was = pull;
+  pull = null;
+  scroll.classList.remove('pulling');
+  // A pull is not a touch on a room.
+  if (was?.moved) scroll.addEventListener('click', (e) => e.stopPropagation(), { capture: true, once: true });
+});
 
 /** What the map is showing nearby, in words: who is in the rooms next to this one. */
 function nearby(): string {
@@ -198,16 +268,19 @@ function draw(): void {
   const here = PLACES.find((p) => p.id === s.at)!;
   const moves = meeting ? [] : doorsFrom(s.at);
   drawMap(moves);
+  centre(true);
   const left = ticksLeft(s.tick);
   const pips = Array.from({ length: 6 }, (_, i) => `<i class="${Math.floor(s.tick / 6) > i ? 'rung' : Math.floor(s.tick / 6) === i ? 'now' : ''}"></i>`).join('');
   const list = meeting ? meeting.acts : acts(s);
   const near = nearby();
+  const also = meeting ? [] : ROAMERS.filter((r) => r.note && roams(r, s.tick) === s.at);
   panel.innerHTML = `<div class="leaf">
     <div class="clock"><span>${hour(s.tick)}</span><span class="bells" title="Six bells to dawn">${pips}</span></div>
     ${left <= 6 ? `<p class="warn">The sky is going grey. ${left} ${left === 1 ? 'step' : 'steps'} to dawn.</p>` : ''}
     ${said ? `<p class="said">${esc(said)}</p>` : ''}
     <h2>${here.name}</h2>
     <p>${esc(meeting ? meeting.text : look(s))}</p>
+    ${also.map((r) => `<p class="also">${esc(r.note!)}</p>`).join('')}
     ${near && !meeting ? `<p class="near"><b>The map shows:</b> ${esc(near)}</p>` : ''}
     <div class="acts">${list.map((a, i) => `<button data-act="${i}">${esc(a.say)}</button>`).join('')}</div>
     ${
@@ -218,7 +291,7 @@ function draw(): void {
     }
     <details${s.know.length <= 3 ? ' open' : ''}><summary>What you know (${s.know.length})</summary><ul>${s.know.map((k) => `<li>${esc(KNOW[k])}</li>`).join('') || '<li class="quiet">Nothing yet.</li>'}</ul></details>
     <details><summary>What you carry (${s.carry.length})</summary><ul>${s.carry.map((c) => `<li>${esc(CARRY[c])}</li>`).join('')}</ul></details>
-    <p class="quiet">Touch a room edged in red to go there. Every step you take, everyone else takes one too.</p>
+    <p class="quiet">Touch a room edged in red to go there. Every step you take, everyone else takes one too. People pace about the room they are in, but nobody changes rooms until you take a step.</p>
     <div class="row"><button data-do="again" class="small">Begin the night again</button></div></div>`;
 }
 
@@ -252,6 +325,10 @@ panel.addEventListener('click', (e) => {
   if (b.dataset.do === 'unfold') {
     begin(kept.name);
     draw();
+    centre(false);
+    // The packet opens down its length, and then out to either side.
+    sheet.classList.add('unfolding');
+    window.setTimeout(() => sheet.classList.remove('unfolding'), 1700);
     panel.scrollTop = 0;
     return;
   }
@@ -271,9 +348,14 @@ svg.addEventListener('click', (e) => {
 // ---- Beginning ----
 
 function blank(): void {
-  // Before the map is unfolded there is nothing on it.
+  // Before the map is unfolded it is a folded packet, sealed.
   s = { name: '', at: 'garret', tick: 0, hidden: false, know: [], carry: [], flags: {}, where: {}, was: {} };
-  svg.innerHTML = bare();
+  clear();
+  svg.innerHTML = folded();
+  sheet.classList.add('folded');
+  isFolded = true;
+  fit();
+  centre(false);
 }
 function askName(): void {
   blank();
@@ -299,10 +381,12 @@ el('home').onclick = () => {
 
 if (kept.run && kept.name) {
   s = kept.run;
-  trails = kept.trails;
   draw();
+  centre(false);
 } else askName();
 
 (window as unknown as { atlas: Record<string, unknown> }).atlas = {
   state: () => ({ ...s, meeting: !!meeting, said, moves: meeting ? [] : doorsFrom(s.at), acts: (meeting ? meeting.acts : acts(s)).map((a) => a.say), hour: hour(s.tick), ink: kept.ink, endings: kept.endings }),
+  where,
+  zoom: () => zoom,
 };
