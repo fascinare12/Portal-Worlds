@@ -4,9 +4,23 @@ The world behind the ink-brown pool: a story that is walked through on a map.
 The map shows the footprints of everyone nearby, each pair with its name, and
 the reader decides where to go and when by watching them.
 
-It is planned as one long story across ten maps. **Only the first is made:**
-the Hall, a castle where the kingdom's maps are drawn. The reader is an
-apprentice there, and types their own name.
+It is planned as one long story across ten maps. **Three are made:** the
+Hall (a castle where the kingdom's maps are drawn), Low Harrow (a harbour
+town at the fall of the tide) and the Dawn Fair (a night market on a beach
+that is taken down, row by row, before sunrise). The reader is an apprentice
+of the Hall, and types their own name.
+
+Each chapter is one file (`hall.ts`, `harrow.ts`, `fair.ts`) exporting a
+`Chapter` as described in `types.ts`: its places, doors, walkers, what can be
+done where, how it ends and what it hands on to the next. `main.ts`, `draw.ts`
+and `live.ts` know nothing about any particular chapter. What a chapter hands
+on (who is with you, what you learned, what you paid) changes the next one.
+
+The **Chapters** button on the map lists them. Any chapter can be played from
+its beginning (one played out of turn assumes a plain version of what came
+before), and **See the whole map** lays its whole sheet open with every room
+drawn and every secret way marked: any room can be stood in, and time let
+run, to watch where everybody goes. Nothing done while looking is kept.
 
 ## How it is played
 
@@ -82,3 +96,22 @@ where, and nothing else, from anybody.
 - No sound.
 - On a phone the map is small; the "Go to" lines do the work there.
 - The pool in the wood has nothing on it yet.
+
+## Chapter two: Low Harrow
+
+Twenty-one places, thirty steps to the turn of the tide. Constable Varney
+walks an eleven-step round and the first time he meets you costs a step, the
+second the bench in the Tide Office. Jem Wray and Mr Quince talk in the snug
+(steps 9 to 11) and the inn yard (20 and 21); they can be overheard from
+hiding there, or from the stable. Five ways on to the Fair: under the tilt of
+Quince's cart, the coast road, Abel Stroud's boat (for the first verse of the
+waysong), the skiff with Tobin, or being still there at the turn of the tide.
+
+## Chapter three: the Dawn Fair
+
+Twenty-one places, thirty steps to sunrise. Pedlars' Row is struck at step
+14, Lantern Row at 22, Whisper Row at 26; a struck stall is crossed through
+and cannot be entered. Mr Quince will sell Plate 61 for the last letter of
+your name, the verse of the waysong, Maren's note, or a lamp from Ysolt Venn,
+who wants the fiddler's tune for it. At step 25 somebody in grey gloves buys
+the page if you have not. The chapter ends on the night train.

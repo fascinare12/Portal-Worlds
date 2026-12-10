@@ -6,59 +6,16 @@
  * The rules of play that every chapter shares are in `main.ts`.
  */
 
-export interface Place {
-  id: string;
-  name: string;
-  /** Where it is drawn on the sheet, which is 1400 wide and 1064 tall. */
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** A tower: drawn round. */
-  round?: boolean;
-  /** Where a person can hide here, if anywhere. */
-  hide?: string;
-}
-export interface Door {
-  a: string;
-  b: string;
-  /** A secret way: the thing that has to be known before it can be seen or used. */
-  secret?: string;
-  /** The line it takes across the sheet, where that is not simply straight from one room to the other. */
-  path?: number[][];
-}
-export interface Walker {
-  id: string;
-  /** Null for the one the map cannot name. */
-  name: string | null;
-  /** Where they are at each tick of the night, round and round. */
-  round: string[];
-}
-
-export interface State {
-  name: string;
-  at: string;
-  tick: number;
-  hidden: boolean;
-  know: string[];
-  carry: string[];
-  flags: Record<string, number>;
-  /** Where each walker is now, and where they were a tick ago. */
-  where: Record<string, string>;
-  was: Record<string, string>;
-}
-export interface Act {
-  say: string;
-  /** What happens: it may change the state, and returns what is read out. */
-  go(s: State): string;
-}
+import { FLOOR, INK, plate, rose, row, waves } from './draw';
+import { has, here, holds, learn, take } from './types';
+import type { Act, Bearing, Chapter, Door, Meeting, Place, Roamer, State, Walker } from './types';
 
 // The Hall is an old castle, and is drawn as three plans on one sheet. Across the top, the upper floor, with the
 // leads along its north side. Below it the ground floor: four ranges round a courtyard inside a curtain wall, a
 // tower near each corner, the gatehouse to the south. To the east, towards the river, the cellars.
 // Rooms on one floor share their walls. A stair joins a room to one drawn straight above it or beside it on another plan.
 export const PLACES: Place[] = [
-  { id: 'leads', name: 'The Leads', x: 120, y: 34, w: 900, h: 46, hide: 'behind a chimney stack' },
+  { id: 'leads', name: 'The Leads', x: 120, y: 34, w: 900, h: 46, kind: 'yard', floor: 'slate', hide: 'behind a chimney stack' },
   { id: 'garret', name: "Apprentices' Garret", x: 120, y: 80, w: 180, h: 150, hide: 'under the eaves, where the roof comes down to the floor' },
   { id: 'landing', name: 'The Landing', x: 300, y: 80, w: 140, h: 150 },
   { id: 'drafting', name: 'The Drafting Hall', x: 440, y: 80, w: 190, h: 150, hide: 'between two plan chests' },
@@ -73,7 +30,7 @@ export const PLACES: Place[] = [
   { id: 'kitchens', name: 'The Kitchens', x: 760, y: 450, w: 260, h: 170, hide: 'in the pantry, among the hanging hams' },
   { id: 'buttery', name: 'The Buttery', x: 760, y: 620, w: 260, h: 110, hide: 'behind the cider barrels' },
   { id: 'stables', name: 'The Stables', x: 760, y: 730, w: 260, h: 130, hide: 'in the empty stall, under the straw' },
-  { id: 'courtyard', name: 'The Courtyard', x: 300, y: 540, w: 460, h: 220, hide: 'in the well-house' },
+  { id: 'courtyard', name: 'The Courtyard', x: 300, y: 540, w: 460, h: 220, kind: 'yard', floor: 'cobble', hide: 'in the well-house' },
   { id: 'lodge', name: "Porter's Lodge", x: 300, y: 760, w: 150, h: 100, hide: 'behind the door, which opens inwards' },
   { id: 'gatehouse', name: 'The Gatehouse', x: 450, y: 760, w: 160, h: 100 },
   { id: 'smithy', name: 'The Smithy', x: 610, y: 760, w: 150, h: 100, hide: 'behind the cold forge' },
@@ -159,19 +116,7 @@ export const WALKERS: Walker[] = [
   { id: 'nameless', name: null, round: NAMELESS },
 ];
 
-/** Something else the map can see walking: the people and animals of the Hall who have no part in the night's business. */
-export interface Roamer {
-  id: string;
-  /** What the map writes beside them. Null for the ones too small to be worth a name. */
-  name: string | null;
-  kind: 'stick' | 'bare' | 'cat' | 'hound' | 'hoof' | 'mouse' | 'bird' | 'duck';
-  mood: 'potter' | 'shuffle' | 'prowl' | 'scurry' | 'hop';
-  /** The rooms they go between, and how many ticks they stay in each. Each room is next door to the one before. */
-  round: string[];
-  hold: number;
-  /** What is said of them when you are in the same room. */
-  note?: string;
-}
+/** The people and animals of the Hall who have no part in the night's business. */
 export const ROAMERS: Roamer[] = [
   { id: 'pellam', name: 'Old Pellam', kind: 'stick', mood: 'potter', round: ['drafting', 'landing', 'gallery', 'landing'], hold: 4, note: 'Old Pellam is here, tapping along with his stick. He has been deaf for twenty years and all but blind for ten, and he walks the Hall every night of his life. He does not know you are there.' },
   { id: 'pip', name: 'Pip', kind: 'bare', mood: 'potter', round: ['kitchens', 'cellars'], hold: 5, note: 'Pip the boot-boy is here, barefoot, with an apple in each hand that he ought not to have. He looks at you. You look at him. Neither of you has seen the other.' },
@@ -190,8 +135,6 @@ export const ROAMERS: Roamer[] = [
   { id: 'bird4', name: null, kind: 'bird', mood: 'hop', round: ['dovecote'], hold: 1 },
   { id: 'duck', name: null, kind: 'duck', mood: 'hop', round: ['rivergate'], hold: 1 },
 ];
-export const roams = (r: Roamer, tick: number): string => r.round[Math.floor(tick / r.hold) % r.round.length];
-
 export const asleep = (tick: number) => tick >= 12 && tick < 24;
 /** Where a walker is at a given tick. */
 export function whereIs(id: string, tick: number, s: State): string {
@@ -213,16 +156,6 @@ export function hour(tick: number): string {
 }
 export const dawn = (tick: number) => tick >= DAWN;
 export const ticksLeft = (tick: number) => DAWN - tick;
-
-const has = (s: State, k: string) => s.know.includes(k);
-const holds = (s: State, c: string) => s.carry.includes(c);
-function learn(s: State, k: string): void {
-  if (!has(s, k)) s.know.push(k);
-}
-function take(s: State, c: string): void {
-  if (!holds(s, c)) s.carry.push(c);
-}
-const here = (s: State, id: string) => s.where[id] === s.at;
 
 /** What a carried thing is like when it is taken out and looked at again. */
 export function read(id: string, s: State): { title: string; text: string[] } {
@@ -525,7 +458,7 @@ export function turnedBack(s: State): string {
 }
 
 /** Meeting the one with no name. */
-export function nameless(s: State): { text: string; acts: Act[] } {
+export function nameless(s: State): Meeting {
   return {
     text: 'There is nobody in the room. You look at the map, and there are two pairs of footprints in it: yours, with your name, and beside them, an arm\'s length away, another pair with nothing written at all. The air by your left hand is a little colder than it should be.',
     acts: [
@@ -602,3 +535,151 @@ export function carried(s: State): string[] {
     f.nameless === 2 ? 'The nameless one knows your name.' : f.nameless === 1 ? 'You stood beside the nameless one, and were not afraid.' : f.nameless === -1 ? 'You backed away from the nameless one.' : 'You never met the nameless one.',
   ];
 }
+
+// ---- The sheet ----
+
+/** The curtain wall: the bounds of the ground floor. */
+const HULL = { x0: 120, y0: 300, x1: 1020, y1: 860 };
+/** A little of what stands in each room, in thin line, as on any careful plan. Measured from the room's own corner. */
+const FURNISH: Record<string, string> = {
+  garret: row(3, (i) => `<rect x="${14 + i * 54}" y="92" width="40" height="20" rx="2"/><rect x="${14 + i * 54}" y="118" width="40" height="20" rx="2"/><path d="M${22 + i * 54} 92v20M${22 + i * 54} 118v20"/>`),
+  landing: '<path d="M14 96h112M14 104h112M14 112h112M14 120h112M14 128h112M14 136h112"/><path d="M70 96v44" stroke-dasharray="3 3"/>',
+  drafting: '<rect x="16" y="86" width="74" height="26"/><rect x="100" y="86" width="74" height="26"/><rect x="16" y="120" width="158" height="16"/><path d="M26 86v26M80 86v26M110 86v26M164 86v26"/><rect x="160" y="34" width="16" height="16"/><path d="M160 34l16 16M176 34l-16 16"/>',
+  instruments: '<rect x="12" y="40" width="26" height="96"/><path d="M12 64h26M12 88h26M12 112h26"/><circle cx="88" cy="104" r="22"/><circle cx="88" cy="104" r="3"/><path d="M68 104h40M88 84v40"/>',
+  study: '<rect x="18" y="84" width="74" height="34"/><circle cx="55" cy="130" r="8"/><rect x="120" y="82" width="50" height="58"/><path d="M120 101h50M120 120h50"/>',
+  gallery: row(7, (i) => `<rect x="${22 + i * 62}" y="5" width="36" height="5"/>`),
+  hall: '<rect x="90" y="52" width="280" height="30"/><path d="M100 46h260M100 88h260" stroke-dasharray="14 6"/><rect x="170" y="150" width="120" height="16"/><path d="M186 150q8-14 16 0M214 150q8-14 16 0M242 150q8-14 16 0"/><rect x="10" y="60" width="12" height="46"/><circle cx="16" cy="118" r="7"/>',
+  atlas: '<rect x="70" y="72" width="120" height="56"/><path d="M130 72v56"/><circle cx="216" cy="48" r="14"/><path d="M206 38l20 20M226 38l-20 20"/><rect x="12" y="112" width="30" height="30"/>',
+  warden: '<rect x="24" y="70" width="80" height="32"/><circle cx="64" cy="56" r="8"/><path d="M130 40v40M138 40v40M146 40v40M154 40v40M162 40v40"/><rect x="24" y="116" width="40" height="22"/>',
+  chapel: row(4, (i) => `<rect x="${18 + i * 26}" y="52" width="18" height="60"/>`) + '<rect x="134" y="60" width="26" height="44"/><path d="M147 68v28M140 78h14"/>',
+  guardroom: row(9, (i) => `<path d="M${22 + i * 16} 44v70"/>`) + '<path d="M16 120h150"/><rect x="24" y="96" width="50" height="22"/>',
+  kitchens: '<rect x="176" y="10" width="70" height="30"/><path d="M186 10q6-14 14 0t14 0t14 0"/><rect x="60" y="90" width="120" height="36"/><circle cx="226" cy="130" r="12"/><rect x="12" y="130" width="34" height="28"/><path d="M12 144h34"/>',
+  buttery: row(4, (i) => `<circle cx="${40 + i * 44}" cy="78" r="16"/><path d="M${24 + i * 44} 78h32"/>`) + '<rect x="208" y="40" width="40" height="56"/><path d="M208 59h40M208 78h40"/>',
+  stables: row(5, (i) => `<path d="M${18 + i * 46} 122V62h38"/>`) + '<path d="M248 62v60M14 122h236"/><rect x="24" y="100" width="24" height="12"/>',
+  courtyard: '<circle cx="230" cy="112" r="24"/><circle cx="230" cy="112" r="14"/><path d="M206 112h-10M254 112h10M230 88v-10M230 136v10"/><rect x="40" y="150" width="60" height="34"/><path d="M40 167h60M70 150v34"/><path d="M380 40q14-22 28 0q14 22 28 0" /><circle cx="408" cy="60" r="22" stroke-dasharray="3 4"/>',
+  lodge: '<rect x="14" y="42" width="34" height="34"/><circle cx="70" cy="60" r="9"/><rect x="100" y="38" width="36" height="14"/><path d="M104 38v14M112 38v14M120 38v14M128 38v14"/>',
+  gatehouse: '<path d="M50 12v80M110 12v80" stroke-width="3"/><path d="M56 30h48M56 50h48M56 70h48" stroke-dasharray="2 4"/><circle cx="24" cy="60" r="12"/><path d="M12 60h24M24 48v24"/><circle cx="136" cy="60" r="12"/><path d="M124 60h24M136 48v24"/>',
+  smithy: '<rect x="92" y="34" width="44" height="34"/><path d="M100 34q6-14 14 0t14 0"/><path d="M40 60h30l-6 12h-18z"/><circle cx="34" cy="84" r="8"/>',
+  belltower: '<circle cx="35" cy="35" r="14"/><circle cx="35" cy="35" r="5"/><path d="M35 21v-6M35 49v6M21 35h-6M49 35h6M25 25l-4-4M45 45l4 4M45 25l4-4M25 45l-4 4"/>',
+  startower: '<path d="M35 35L58 18" stroke-width="3"/><circle cx="35" cy="35" r="6"/><path d="M20 50a22 22 0 0 1 0-30" stroke-dasharray="2 3"/>',
+  oldtower: '<rect x="27" y="30" width="16" height="14"/><path d="M27 30v-8h16v8"/><path d="M6 35h8M56 35h8M35 6v8"/>',
+  dovecote: row(8, (i) => `<circle cx="${35 + Math.cos((i / 8) * 6.283) * 22}" cy="${35 + Math.sin((i / 8) * 6.283) * 22}" r="3.4"/>`) + '<circle cx="35" cy="35" r="4"/>',
+  cellars: row(3, (i) => `<circle cx="${34 + i * 50}" cy="118" r="17"/><path d="M${17 + i * 50} 118h34"/>`) + '<path d="M14 60h60M14 68h60M14 76h60"/>',
+  lockup: '<path d="M90 10v80" stroke-width="2"/>' + row(8, (i) => `<path d="M${98 + i * 8} 12v76" stroke-dasharray="2 3"/>`) + '<rect x="16" y="60" width="50" height="14"/>',
+  rivergate: '<path d="M70 12v46M76 12v46M82 12v46"/><path d="M12 52h40" stroke-dasharray="4 3"/>',
+  leads: row(6, (i) => `<rect x="${90 + i * 140}" y="8" width="20" height="13"/>`),
+};
+/** The turrets on the four corners of the curtain wall, each drawn with the room in that corner. */
+const TURRETS: [string, number, number][] = [['study', HULL.x0, HULL.y0], ['atlas', HULL.x1, HULL.y0], ['guardroom', HULL.x0, HULL.y1], ['stables', HULL.x1, HULL.y1]];
+
+/** The outer face of a room that stands against the curtain wall: thick masonry, and a buttress every so often. */
+function curtain(p: Place): string {
+  if (p.round || p.x < HULL.x0 || p.x + p.w > HULL.x1 || p.y < HULL.y0 || p.y + p.h > HULL.y1) return '';
+  let out = '';
+  const face = (x0: number, y0: number, x1: number, y1: number, nx: number, ny: number) => {
+    out += `<path d="M${x0 + nx * 5} ${y0 + ny * 5}L${x1 + nx * 5} ${y1 + ny * 5}" stroke="url(#stone)" stroke-width="17" stroke-linecap="square"/>`;
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    for (let d = 45; d < len - 20; d += 90) {
+      const [bx, by] = [x0 + ((x1 - x0) * d) / len + nx * 18, y0 + ((y1 - y0) * d) / len + ny * 18];
+      out += `<rect x="${bx - 6}" y="${by - 6}" width="12" height="12" fill="#4a3522" stroke="#1f140b" stroke-width="1"/>`;
+    }
+  };
+  if (p.y === HULL.y0) face(p.x, p.y, p.x + p.w, p.y, 0, -1);
+  if (p.y + p.h === HULL.y1) face(p.x, p.y + p.h, p.x + p.w, p.y + p.h, 0, 1);
+  if (p.x === HULL.x0) face(p.x, p.y, p.x, p.y + p.h, -1, 0);
+  if (p.x + p.w === HULL.x1) face(p.x + p.w, p.y, p.x + p.w, p.y + p.h, 1, 0);
+  return out;
+}
+/** What lies outside the gate: the two drum towers, the bridge, the moat. Drawn when the gatehouse is. */
+function gate(): string {
+  let moat = '';
+  for (let x = 96; x < 1040; x += 44) if (x < 470 || x > 590) moat += `<path d="M${x} ${912 + ((x / 44) % 2) * 9}q7-9 14 0t14 0" fill="none" stroke="#4d6a78" stroke-width="1.2" opacity="0.55"/><path d="M${x + 16} ${944 - ((x / 44) % 2) * 7}q7-9 14 0t14 0" fill="none" stroke="#4d6a78" stroke-width="1.2" opacity="0.4"/>`;
+  return `<g class="things fresh-gate"><path d="M450 868a28 28 0 0 0 56 0zM554 868a28 28 0 0 0 56 0z" fill="${FLOOR}" stroke="url(#stone)" stroke-width="9"/>
+    <rect x="506" y="852" width="48" height="24" fill="${FLOOR}"/><path d="M508 864h44" stroke="${INK}" stroke-width="3" stroke-dasharray="3 5"/>
+    <rect x="506" y="896" width="48" height="70" fill="#d8c08c" stroke="${INK}" stroke-width="1.4"/><path d="M506 908h48M506 920h48M506 932h48M506 944h48M506 956h48" stroke="${INK}" stroke-width="0.7"/>
+    <path d="M500 896L506 868M560 896L554 868" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3"/>${moat}
+    <text x="250" y="936" font-size="12" font-style="italic" fill="${INK}" opacity="0.6" stroke="none">the moat</text></g>`;
+}
+
+
+const TURRET = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="27" fill="${FLOOR}" stroke="url(#stone)" stroke-width="10"/><path d="M${x - 10} ${y}a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M${x} ${y - 10}v20M${x - 10} ${y}h20" fill="none" stroke="${INK}" stroke-width="0.8" opacity="0.6"/>`;
+
+function bearing(id: string, s: State): Bearing {
+  const at = s.where[id];
+  // The Warden does not hurry. Nobody in the Hall does, at night, but he least of all.
+  if (id === 'warden') return { kind: 'boot', mood: at === 'warden' ? 'shuffle' : 'pace', pace: 0.3 };
+  if (id === 'bram') return asleep(s.tick) ? { kind: 'big', mood: 'still', pace: 0.6, tag: 'asleep' } : { kind: 'big', mood: 'pace', pace: 0.6 };
+  if (id === 'tobin') return { kind: 'boot', mood: 'shuffle', pace: 0.6 };
+  if (id === 'nameless') return { kind: 'boot', mood: 'potter', pace: 0.4 };
+  return { kind: 'boot', mood: 'potter', pace: 0.6 };
+}
+
+export const HALL: Chapter = {
+  id: 'hall',
+  n: 1,
+  name: 'The Hall',
+  heading: 'The night she went',
+  goal: 'You have until dawn: six bells. Find out where she went, and get out of the Hall.',
+  places: PLACES,
+  doors: DOORS,
+  walkers: WALKERS,
+  roamers: ROAMERS,
+  ink: () => ['garret', 'landing', 'gallery', 'study'],
+  start: () => ({ at: 'garret', tick: 0, carry: ['map', 'note'], know: [] }),
+  length: DAWN,
+  hour,
+  warn: (left) => `The sky is going grey. ${left} ${left === 1 ? 'step' : 'steps'} to dawn.`,
+  opening: (name) => OPENING(name),
+  whereIs,
+  bearing,
+  look,
+  acts,
+  after(s, step) {
+    const warden = s.where.warden;
+    const crossed = step.to && s.was.warden === step.to && warden === step.from;
+    if ((warden === s.at || crossed) && !s.hidden) return { said: caught(s) };
+    if (s.at === 'hall' && s.where.bram === 'hall' && !asleep(s.tick) && !s.hidden) return { said: turnedBack(s) };
+    if (s.hidden && warden === s.at) return { said: `The Warden comes in. You are ${PLACES.find((p) => p.id === s.at)!.hide}, and you do not breathe. He stands a moment. He goes out again.` };
+    if (s.where.nameless === s.at && s.flags.nameless === undefined && !s.hidden) return { meeting: nameless(s) };
+  },
+  // Once the garret is locked, the only way out of it is the window.
+  barred: (d: Door, s) => !!s.flags.locked && !d.secret && (d.a === 'garret' || d.b === 'garret'),
+  over: (s) => !!s.flags.out || dawn(s.tick),
+  ending(s) {
+    const id = dawn(s.tick) && !s.flags.out ? 'dawn' : s.flags.out === 3 ? 'wall' : s.flags.ally ? 'skiff' : 'gate';
+    return { id, ...ending(s) };
+  },
+  endings: 4,
+  carried,
+  legacy(s) {
+    const f = s.flags;
+    const late = dawn(s.tick) && !f.out;
+    return {
+      // How you left: 0 sent by the Warden at dawn, 1 in the skiff with Tobin, 2 alone by the river gate, 3 over the wall.
+      how: late ? 0 : f.out === 3 ? 3 : f.ally ? 1 : 2,
+      ally: f.ally ? 1 : 0,
+      harrow: has(s, 'harrow') ? 1 : 0,
+      verse: has(s, 'verse') ? 1 : 0,
+      struck: has(s, 'struck') ? 1 : 0,
+      knows: f.knows || late ? 1 : 0,
+      nameless: f.nameless ?? 0,
+      bread: holds(s, 'bread') ? 1 : 0,
+      back: f.read ? 1 : 0,
+    };
+  },
+  assumed: { how: 2, ally: 0, harrow: 1, verse: 0, struck: 0, knows: 0, nameless: 0, bread: 0, back: 0 },
+  know: KNOW,
+  carry: CARRY,
+  read,
+  sheet: {
+    furnish: FURNISH,
+    ornaments: () =>
+      rose(1240, 180, 42) +
+      waves(1330, 300, 1380, 840) +
+      plate(1056, 900, "The Chartmakers' Hall", 'a castle once, and its three floors, by night') +
+      `<text x="1386" y="640" font-size="13" font-style="italic" transform="rotate(90 1386 640)" opacity="0.7" fill="${INK}">the River Harrow</text>`,
+    outer: curtain,
+    extra: (firm) => TURRETS.filter(([id]) => firm(id)).map(([, x, y]) => TURRET(x, y)).join('') + (firm('gatehouse') ? gate() : ''),
+    labels: '<text x="1036" y="62">THE LEADS AND UPPER FLOOR</text><text x="1104" y="288">THE GROUND FLOOR</text><text x="1082" y="724">THE CELLARS, BELOW</text>',
+  },
+};
