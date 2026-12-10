@@ -8,6 +8,8 @@ import { FAIR } from './fair';
 import { HALL } from './hall';
 import { HARROW } from './harrow';
 import { VELL } from './vell';
+import { WOOD } from './wood';
+import { STAIR } from './stair';
 import { called, roams } from './types';
 import type { Act, Chapter, Meeting, State } from './types';
 
@@ -24,7 +26,7 @@ import type { Act, Chapter, Meeting, State } from './types';
  * found out and given up in one is carried into the next.
  */
 
-const CHAPTERS: Chapter[] = [HALL, HARROW, FAIR, EMBER, VELL];
+const CHAPTERS: Chapter[] = [HALL, HARROW, FAIR, EMBER, VELL, WOOD, STAIR];
 const ORDINAL = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 /** What comes after the last chapter that is drawn. */
 const NEXT = 'Chapter four, the Ember Line, is not drawn yet.';
@@ -120,7 +122,7 @@ function pastFor(c: Chapter): Record<string, number> {
 const doorsFrom = (at: string) =>
   peeking
     ? C.places.filter((p) => p.id !== at).map((p) => p.id)
-    : C.doors.filter((d) => (d.a === at || d.b === at) && (!d.secret || s.know.includes(d.secret)) && !C.barred?.(d, s)).map((d) => (d.a === at ? d.b : d.a));
+    : C.doors.filter((d) => (d.a === at || d.b === at) && (!d.secret || s.know.includes(d.secret)) && !C.barred?.(d, s) && !C.gone?.(d, s)).map((d) => (d.a === at ? d.b : d.a));
 
 function ink(id: string): void {
   if (peeking) return;
@@ -224,7 +226,7 @@ function drawMap(moves: string[]): void {
   const drawn = peeking ? C.places.map((p) => p.id) : leaf().ink;
   const faint = new Set<string>();
   for (const id of drawn) for (const d of C.doors) if ((d.a === id || d.b === id) && (!d.secret || s.know.includes(d.secret))) faint.add(d.a === id ? d.b : d.a);
-  const view: View = { ink: new Set(drawn), faint, fresh, struck: new Set(C.struck?.(s) ?? []), know: s.know, moves };
+  const view: View = { ink: new Set(drawn), faint, fresh, struck: new Set(C.struck?.(s) ?? []), know: s.know, moves, gone: (d) => !!C.gone?.(d, s) };
   svg.innerHTML = render(view);
   sheet.classList.remove('folded');
   isFolded = false;
@@ -235,7 +237,7 @@ function drawMap(moves: string[]): void {
     const at = s.where[w.id];
     const b = C.bearing(w.id, s);
     if (b.gone || !at) continue;
-    cast.push({ id: w.id, name: w.name, kind: b.kind, mood: b.mood, at, show: inked(at), colour: w.name ? '#3b2a1a' : '#6a6055', pace: b.pace, tag: b.tag ?? '' });
+    cast.push({ id: w.id, name: b.name ?? w.name, kind: b.kind, mood: b.mood, at, show: inked(at), colour: w.name ? '#3b2a1a' : '#6a6055', pace: b.pace, tag: b.tag ?? '' });
   }
   const down = view.struck;
   for (const r of C.roamers) {

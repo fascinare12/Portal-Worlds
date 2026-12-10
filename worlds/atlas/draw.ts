@@ -62,6 +62,8 @@ export function walk(from: string, to: string): number[][] {
 }
 
 export interface View {
+  /** Ways that are not there at present. */
+  gone?: (d: Door) => boolean;
   /** Rooms the map has been carried into, and rooms it only knows are there. */
   ink: Set<string>;
   faint: Set<string>;
@@ -227,6 +229,34 @@ function pitched(p: Place, fresh: string): string {
   for (const [x0, y0, x1, y1] of pegs) out += `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="${INK}" stroke-width="0.8"/><circle cx="${x1}" cy="${y1}" r="1.6" fill="${INK}"/>`;
   return `${out}<rect class="parapet${fresh}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="none" stroke="${INK}" stroke-width="2"/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="3" fill="none" stroke="${INK}" stroke-width="3.4" stroke-dasharray="0.1 8" stroke-linecap="round" opacity="0.7"/><circle cx="${ax}" cy="${ay}" r="2.6" fill="${INK}"/><circle cx="${bx}" cy="${by}" r="2.6" fill="${INK}"/>`;
 }
+/** One tree, as an old map draws a wood: a round head and the shadow under it. */
+const tree = (x: number, y: number, r: number): string => `<path d="M${x - r * 0.9} ${y + r * 0.55}q${r * 0.9} ${r * 0.7} ${r * 1.9} 0" stroke="${INK}" stroke-width="1.6" opacity="0.28" fill="none"/><circle cx="${x}" cy="${y}" r="${r}" fill="#d3c08a" stroke="${INK}" stroke-width="0.9"/><path d="M${x - r * 0.5} ${y + r * 0.1}q${r * 0.3}-${r * 0.5} ${r * 0.6} 0M${x} ${y + r * 0.45}q${r * 0.3}-${r * 0.5} ${r * 0.6} 0" stroke="${INK}" stroke-width="0.6" fill="none"/>`;
+/** The edge of a clearing: the trees that stand round it. */
+function clearing(p: Place): string {
+  const [cx, cy, r] = [p.x + p.w / 2, p.y + p.h / 2, p.w / 2];
+  let out = '';
+  const n = Math.round((r * 6.3) / 19);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + p.x;
+    out += tree(cx + Math.cos(a) * (r + 7), cy + Math.sin(a) * (r + 7), 8 + ((i * 7 + p.y) % 4));
+  }
+  return `<g opacity="0.9">${out}</g>`;
+}
+/** A wood: trees over a stretch of the sheet, leaving the clearings clear. */
+export function woodland(x0: number, y0: number, x1: number, y1: number, clear: number[][], seed = 1): string {
+  let n = seed * 7919;
+  const rnd = () => ((n = (n * 16807) % 2147483647) % 1000) / 1000;
+  let out = '';
+  for (let y = y0; y < y1; y += 30) {
+    for (let x = x0 + (Math.round(y / 30) % 2) * 17; x < x1; x += 34) {
+      const [tx, ty] = [x + rnd() * 16 - 8, y + rnd() * 14 - 7];
+      if (rnd() < 0.2 || clear.some(([cx, cy, r]) => Math.hypot(tx - cx, ty - cy) < r)) continue;
+      out += tree(tx, ty, 7 + rnd() * 5);
+    }
+  }
+  return `<g opacity="0.5" filter="url(#hand)">${out}</g>`;
+}
+
 /** The houses nobody in the story goes into: a block of them, in rows along its streets, with their gardens behind. */
 export function houses(x0: number, y0: number, x1: number, y1: number, seed = 1): string {
   let n = seed * 7919;
@@ -277,7 +307,8 @@ export function render(v: View): string {
       const fill = kind === 'tent' ? 'url(#canvas)' : kind === 'house' ? 'url(#roof)' : kind === 'street' ? 'rgba(238,223,184,0.55)' : FLOOR;
       floors += `<g class="floor${fresh}">${shape} fill="${fill}"/>${p.floor ? `${shape} fill="url(#${p.floor})"/>` : ''}</g>`;
       // Stone walls are thick, and hatched as a mason's plan hatches them. A yard has a kerb or a parapet, a street nothing, a tent its canvas.
-      if (kind === 'house') walls += roofed(p, fresh);
+      if (kind === 'glade') walls += clearing(p);
+      else if (kind === 'house') walls += roofed(p, fresh);
       else if (kind === 'tent') walls += pitched(p, fresh);
       else if (kind === 'room') walls += `${shape} class="wall${fresh}" fill="none" stroke="url(#stone)" stroke-width="9" pathLength="1"/>`;
       else if (kind === 'yard') walls += `${shape} class="parapet${fresh}" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="14 5"/>`;
@@ -302,6 +333,7 @@ export function render(v: View): string {
   let ways = '';
   let secrets = '';
   for (const d of C.doors) {
+    if (v.gone?.(d)) continue;
     const line = way(d);
     if (d.secret) {
       if (!v.know.includes(d.secret) || !(shown(d.a) || shown(d.b))) continue;
@@ -316,7 +348,7 @@ export function render(v: View): string {
     if (!walled(place(d.a)) && !walled(place(d.b))) continue;
     const dim = firm(d.a) && firm(d.b) ? 1 : firm(d.a) || firm(d.b) ? 0.75 : 0.35;
     const [a, b] = line;
-    const soft = [place(d.a), place(d.b)].some((p) => p.kind === 'tent' || p.kind === 'house' || p.kind === 'street');
+    const soft = [place(d.a), place(d.b)].some((p) => p.kind === 'tent' || p.kind === 'house' || p.kind === 'street' || p.kind === 'glade');
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1) ways += soft ? trodden(a, b, dim) : stair(a, b, dim);
     else if ([place(d.a), place(d.b)].some((p) => p.kind === 'house')) ways += doorstep(a[0], a[1], place(d.a).x + place(d.a).w === a[0] || place(d.a).x === a[0], dim);
     else ways += doorway(a[0], a[1], place(d.a).x + place(d.a).w === a[0] || place(d.a).x === a[0], dim);

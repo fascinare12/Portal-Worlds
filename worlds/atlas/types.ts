@@ -18,7 +18,7 @@ export interface Place {
   /** A tower, or anything else drawn round. */
   round?: boolean; /** Write a round place's name above it. */ above?: boolean;
   /** How its edge is drawn: stone walls (the default), a kerb or parapet, nothing at all, canvas, or a roof seen from above. */
-  kind?: 'room' | 'yard' | 'street' | 'tent' | 'house';
+  kind?: 'room' | 'yard' | 'street' | 'tent' | 'house' | 'glade';
   /** What it is floored with, if that is worth drawing. */
   floor?: 'cobble' | 'slate' | 'boards' | 'sand' | 'grass';
   /** Where a person can hide here, if anywhere. */
@@ -88,6 +88,8 @@ export interface Bearing {
   mood: 'still' | 'pace' | 'potter' | 'shuffle';
   pace: number;
   tag?: string;
+  /** What the map writes beside these prints at present, if not the usual. */
+  name?: string;
   /** Not on the map at all at present. */
   gone?: boolean;
 }
@@ -139,6 +141,8 @@ export interface Chapter {
   after(s: State, step: { from: string; to: string | null }): { said?: string; meeting?: Meeting } | void;
   /** A way that cannot be taken just now. */
   barred?(d: Door, s: State): boolean;
+  /** A way that is not there at all just now, and is not drawn. */
+  gone?(d: Door, s: State): boolean;
   /** Rooms that are shut up, struck or gone. */
   struck?(s: State): string[];
   over(s: State): boolean;
