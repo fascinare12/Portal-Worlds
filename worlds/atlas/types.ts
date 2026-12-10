@@ -17,8 +17,8 @@ export interface Place {
   h: number;
   /** A tower, or anything else drawn round. */
   round?: boolean; /** Write a round place's name above it. */ above?: boolean;
-  /** How its edge is drawn: stone walls (the default), a kerb or parapet, nothing at all, or canvas. */
-  kind?: 'room' | 'yard' | 'street' | 'tent';
+  /** How its edge is drawn: stone walls (the default), a kerb or parapet, nothing at all, canvas, or a roof seen from above. */
+  kind?: 'room' | 'yard' | 'street' | 'tent' | 'house';
   /** What it is floored with, if that is worth drawing. */
   floor?: 'cobble' | 'slate' | 'boards' | 'sand' | 'grass';
   /** Where a person can hide here, if anywhere. */
@@ -94,6 +94,8 @@ export interface Bearing {
 
 /** What a chapter's sheet has on it besides its rooms. */
 export interface Sheet {
+  /** How big the sheet is, if it is not the usual 1400 by 1064. A long thing wants a long sheet. */
+  size?: [number, number];
   /** A little of what stands in each room, measured from the room's own corner. */
   furnish: Record<string, string>;
   /** What is on the sheet whatever has been found: the title, the compass, the water. */

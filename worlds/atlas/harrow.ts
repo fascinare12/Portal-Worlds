@@ -1,4 +1,4 @@
-import { INK, plate, rose, row, waves } from './draw';
+import { INK, WATER, houses, plate, rose, row, waves } from './draw';
 import { drop, has, here, holds, learn, take } from './types';
 import type { Act, Bearing, Chapter, Door, Place, Roamer, State, Walker } from './types';
 
@@ -17,23 +17,23 @@ const PLACES: Place[] = [
   { id: 'quay', name: 'The Quay', x: 100, y: 800, w: 1080, h: 70, kind: 'street', floor: 'boards', hide: 'between two stacks of fish crates' },
   { id: 'jetty', name: 'The Jetty', x: 200, y: 870, w: 80, h: 90, kind: 'street', floor: 'boards' },
   { id: 'boatyard', name: 'The Boatyard', x: 980, y: 700, w: 200, h: 100, kind: 'street', floor: 'grass', hide: 'under an upturned boat' },
-  { id: 'netloft', name: 'The Net Loft', x: 1040, y: 580, w: 140, h: 120, hide: 'in a heap of nets' },
+  { id: 'netloft', name: 'The Net Loft', x: 1040, y: 580, w: 140, h: 120, kind: 'house', hide: 'in a heap of nets' },
   { id: 'fishstreet', name: 'Fish Street', x: 560, y: 470, w: 80, h: 330, kind: 'street', floor: 'cobble', hide: 'in a doorway, flat to the wood' },
   { id: 'square', name: 'The Market Square', x: 400, y: 300, w: 400, h: 170, kind: 'street', floor: 'cobble', hide: 'behind the steps of the market cross' },
   { id: 'heronlane', name: 'Heron Lane', x: 150, y: 350, w: 250, h: 70, kind: 'street', floor: 'cobble' },
   { id: 'ropewalk', name: 'The Ropewalk', x: 800, y: 350, w: 300, h: 70, kind: 'street', floor: 'cobble', hide: 'down among the coiled cable' },
   { id: 'bridge', name: 'The Bridge', x: 1100, y: 350, w: 100, h: 70, kind: 'street', floor: 'boards' },
   { id: 'causeway', name: 'The Causeway', x: 1200, y: 350, w: 140, h: 70, kind: 'street', floor: 'sand' },
-  { id: 'heron', name: 'Sign of the Heron', x: 180, y: 420, w: 150, h: 120 },
-  { id: 'inkroom', name: 'The Ink Room', x: 180, y: 540, w: 150, h: 100, hide: 'behind the drying racks' },
-  { id: 'chandlery', name: 'The Chandlery', x: 150, y: 230, w: 150, h: 120, hide: 'behind a rack of oilskins' },
-  { id: 'chapel', name: "Sailors' Chapel", x: 430, y: 170, w: 140, h: 130, hide: "in the ringers' cupboard" },
-  { id: 'tideoffice', name: 'The Tide Office', x: 600, y: 170, w: 180, h: 130 },
-  { id: 'taproom', name: 'The Drowned Bell', x: 640, y: 470, w: 220, h: 150 },
-  { id: 'snug', name: 'The Snug', x: 860, y: 470, w: 120, h: 90, hide: 'behind the high-backed settle' },
+  { id: 'heron', name: 'Sign of the Heron', x: 180, y: 420, w: 150, h: 120, kind: 'house' },
+  { id: 'inkroom', name: 'The Ink Room', x: 180, y: 540, w: 150, h: 100, kind: 'house', hide: 'behind the drying racks' },
+  { id: 'chandlery', name: 'The Chandlery', x: 150, y: 230, w: 150, h: 120, kind: 'house', hide: 'behind a rack of oilskins' },
+  { id: 'chapel', name: "Sailors' Chapel", x: 430, y: 170, w: 140, h: 130, kind: 'house', hide: "in the ringers' cupboard" },
+  { id: 'tideoffice', name: 'The Tide Office', x: 600, y: 170, w: 180, h: 130, kind: 'house' },
+  { id: 'taproom', name: 'The Drowned Bell', x: 640, y: 470, w: 220, h: 150, kind: 'house' },
+  { id: 'snug', name: 'The Snug', x: 860, y: 470, w: 120, h: 90, kind: 'house', hide: 'behind the high-backed settle' },
   { id: 'innyard', name: 'The Inn Yard', x: 640, y: 620, w: 220, h: 120, kind: 'yard', floor: 'cobble', hide: 'behind the water butt' },
-  { id: 'stable', name: 'The Stable', x: 860, y: 560, w: 120, h: 140, hide: 'up in the hay' },
-  { id: 'fishhall', name: 'The Fish Hall', x: 400, y: 520, w: 160, h: 180, hide: 'under a gutting table' },
+  { id: 'stable', name: 'The Stable', x: 860, y: 560, w: 120, h: 140, kind: 'house', hide: 'up in the hay' },
+  { id: 'fishhall', name: 'The Fish Hall', x: 400, y: 520, w: 160, h: 180, kind: 'house', hide: 'under a gutting table' },
 ];
 
 const DOORS: Door[] = [
@@ -595,15 +595,37 @@ export const HARROW: Chapter = {
   sheet: {
     furnish: FURNISH,
     ornaments: () =>
-      rose(1250, 170, 42) +
+      // The creek, coming down past the bridge and out by the boatyard.
+      `<path d="M1118 24C1100 160 1124 260 1112 350L1112 420C1120 520 1190 600 1196 700C1200 780 1190 840 1186 874L1392 874L1392 24Z" fill="${WATER}" opacity="0.1"/>
+       <path d="M1118 24C1100 160 1124 260 1112 350M1112 420C1120 520 1190 600 1196 700C1200 780 1190 840 1186 874" fill="none" stroke="${INK}" stroke-width="1.3" opacity="0.6" filter="url(#hand)"/>
+       <path d="M1192 24C1180 170 1204 250 1196 350M1196 420C1210 500 1290 560 1300 680C1306 760 1330 820 1392 850" fill="none" stroke="${INK}" stroke-width="1.3" opacity="0.6" filter="url(#hand)"/>
+       <path d="M1300 24C1290 150 1310 250 1300 340M1300 430C1330 520 1380 560 1392 600" fill="none" stroke="${INK}" stroke-width="0.7" stroke-dasharray="3 5" opacity="0.4"/>` +
+      // The sea wall.
+      `<path d="M22 874H1186" stroke="${INK}" stroke-width="3" opacity="0.7" filter="url(#hand)"/><path d="M22 880H1186" stroke="${INK}" stroke-width="0.8" opacity="0.5"/>` +
+      // The rest of the town: the houses the story does not go into, and the lanes between them.
+      houses(440, 56, 1090, 92, 1) +
+      houses(440, 122, 1090, 158, 2) +
+      houses(812, 182, 1092, 340, 3) +
+      houses(308, 186, 422, 340, 4) +
+      houses(40, 236, 140, 340, 5) +
+      houses(40, 436, 170, 530, 6) +
+      houses(40, 556, 170, 640, 7) +
+      houses(60, 662, 392, 790, 8) +
+      houses(340, 432, 392, 510, 9) +
+      houses(650, 750, 975, 794, 10) +
+      houses(990, 432, 1094, 560, 11) +
+      houses(400, 708, 552, 790, 12) +
+      `<g fill="${INK}" font-style="italic" opacity="0.55"><text x="700" y="113" text-anchor="middle" font-size="11.5" letter-spacing="1">Back Lane</text><text x="585" y="240" font-size="10.5" transform="rotate(-90 585 240)" text-anchor="middle">to the Hall</text><text x="225" y="656" text-anchor="middle" font-size="10.5">Net Lane</text></g>
+       <path d="M585 300V30" stroke="${INK}" stroke-width="1" stroke-dasharray="2 5" opacity="0.45"/>` +
+      // The marsh beyond the creek.
+      row(14, (i) => `<path d="M${1230 + (i % 4) * 38 + (i % 3) * 6} ${470 + Math.floor(i / 4) * 44}l-4-8M${1232 + (i % 4) * 38 + (i % 3) * 6} ${470 + Math.floor(i / 4) * 44}v-10M${1234 + (i % 4) * 38 + (i % 3) * 6} ${470 + Math.floor(i / 4) * 44}l4-8" stroke="${INK}" stroke-width="0.8" opacity="0.4"/>`) +
+      rose(1260, 170, 38) +
       waves(60, 905, 1340, 1030) +
-      waves(1112, 232, 1200, 330) +
-      waves(1112, 440, 1200, 560) +
       plate(52, 44, 'Low Harrow', 'the town and harbour, at the fall of the tide') +
-      `<text x="700" y="1000" text-anchor="middle" font-size="14" font-style="italic" fill="${INK}" opacity="0.7">the River Harrow, going out to sea</text><text x="1216" y="500" font-size="12" font-style="italic" fill="${INK}" opacity="0.6">the creek</text>`,
+      `<text x="700" y="1000" text-anchor="middle" font-size="14" font-style="italic" fill="${INK}" opacity="0.7">the River Harrow, going out to sea</text><text x="1150" y="610" font-size="12" font-style="italic" fill="${INK}" opacity="0.6" transform="rotate(62 1150 610)">the creek</text><text x="1290" y="640" font-size="11" font-style="italic" fill="${INK}" opacity="0.5">salt marsh</text>`,
     extra: (firm) =>
       (firm('jetty') ? `<path d="M290 940q22-16 44 0q-22 12-44 0z" fill="none" stroke="${INK}" stroke-width="1.2"/><path d="M312 932v14" stroke="${INK}" stroke-width="1"/>` : '') +
       (firm('heronlane') ? `<path d="M258 424v-22h16" fill="none" stroke="${INK}" stroke-width="1.4"/><path d="M270 402q8 2 6 12M276 414v8" fill="none" stroke="${INK}" stroke-width="1.2"/>` : ''),
-    labels: '<text x="1210" y="340">TO SALT STRAND</text><text x="150" y="215">THE TOWN</text>',
+    labels: '<text x="1210" y="340">TO SALT STRAND</text>',
   },
 };
