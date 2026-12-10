@@ -18,6 +18,7 @@ export default defineConfig({
         tapestry: resolve(__dirname, 'worlds/tapestry/index.html'),
         cave: resolve(__dirname, 'worlds/cave/index.html'),
         popup: resolve(__dirname, 'worlds/popup/index.html'),
+        atelier: resolve(__dirname, 'worlds/atelier/index.html'),
         cosmos: resolve(__dirname, 'worlds/cosmos/index.html'),
         cosmosBudget: resolve(__dirname, 'worlds/cosmos/budget.html'),
         cosmosTwins: resolve(__dirname, 'worlds/cosmos/twins.html'),

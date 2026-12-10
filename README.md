@@ -38,6 +38,7 @@ in `vite.config.ts`, and set `world: '<name>'` on a pool in
 | The Night Sky | `worlds/cosmos/` | dark blue; a field of stars, and the Milky Way when you lean in; shooting stars leave it now and then |
 | The Painted Cave | `worlds/cave/` | ochre red; a woolly mammoth wades out of it now and then, walks a turn round the bank, and goes back in |
 | The Pop-up Book | `worlds/popup/` | blue-green; a pop-up book floats open on it, and now and then half shuts and opens again so that its straw house folds down and stands up |
+| The Painter's Garden | `worlds/atelier/` | the blue-violet of an Impressionist shadow; water lilies drift on it, and now and then one opens |
 
 ## The folk of the wood
 

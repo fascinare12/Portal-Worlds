@@ -72,6 +72,12 @@ function makePools(): Pool[] {
       p.color = 0x2fa39a;
       p.world = 'popup';
     }
+    if (i === 13) {
+      // The tenth doorway, the blue-violet the Impressionists put in their shadows: a photograph turned into a painting.
+      p.open = true;
+      p.color = 0x7f8fd6;
+      p.world = 'atelier';
+    }
     if (i % 3 === 0) {
       p.open = true;
       p.color = OPEN_COLORS[c++ % OPEN_COLORS.length];
