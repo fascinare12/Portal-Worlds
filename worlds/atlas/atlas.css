@@ -63,6 +63,13 @@ li { margin-bottom: 5px; font-size: 15px; }
 #name:focus { outline: none; border-bottom-color: #8a3324; }
 .end h2 { font-size: 28px; }
 
+/* A carried thing, taken out to be looked at. */
+button.thing { background: none; border: 0; padding: 0; color: #8a3324; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+button.thing:hover, button.thing:focus-visible { background: none; color: #5f2218; text-decoration-style: solid; }
+#reader { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 10, 6, 0.72); }
+#reader[hidden] { display: none; }
+.card { max-width: 440px; max-height: 86vh; overflow-y: auto; transform: rotate(-0.5deg); }
+
 /* A narrow screen: the map above, the writing below. */
 @media (max-aspect-ratio: 1/1) {
   body { grid-template-columns: 1fr; grid-template-rows: 48vh minmax(0, 1fr); }

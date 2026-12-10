@@ -3,7 +3,7 @@ import { W, folded, place as placed, render } from './draw';
 import type { View } from './draw';
 import { clear, stage, where } from './live';
 import type { Kind, Mood, Part } from './live';
-import { CARRY, DOORS, KNOW, OPENING, PLACES, ROAMERS, WALKERS, acts, asleep, carried, caught, dawn, ending, hour, look, nameless, roams, ticksLeft, turnedBack, whereIs } from './hall';
+import { CARRY, DOORS, KNOW, OPENING, PLACES, ROAMERS, WALKERS, acts, asleep, carried, caught, dawn, ending, hour, look, nameless, read, roams, ticksLeft, turnedBack, whereIs } from './hall';
 import type { Act, State } from './hall';
 
 /**
@@ -292,7 +292,7 @@ function draw(): void {
            ${here.hide ? `<button data-do="hide">Hide ${here.hide}</button>` : ''}<button data-do="wait">Wait, and watch the map</button></div>`
     }
     <details${s.know.length <= 3 ? ' open' : ''}><summary>What you know (${s.know.length})</summary><ul>${s.know.map((k) => `<li>${esc(KNOW[k])}</li>`).join('') || '<li class="quiet">Nothing yet.</li>'}</ul></details>
-    <details><summary>What you carry (${s.carry.length})</summary><ul>${s.carry.map((c) => `<li>${esc(CARRY[c])}</li>`).join('')}</ul></details>
+    <details open><summary>What you carry (${s.carry.length})</summary><ul>${s.carry.map((c) => `<li><button class="thing" data-read="${c}">${esc(CARRY[c])}</button></li>`).join('')}</ul></details>
     <p class="quiet">Touch a room edged in red to go there. Every step you take, everyone else takes one too. People pace about the room they are in, but nobody changes rooms until you take a step.</p>
     <div class="row"><button data-do="again" class="small">Begin the night again</button></div></div>`;
 }
@@ -313,11 +313,28 @@ function go(to: string): void {
   panel.scrollTop = 0;
 }
 
+/** Takes a carried thing out to look at it again. It costs no time. */
+const reader = el('reader');
+function show(id: string): void {
+  const r = read(id, s);
+  reader.innerHTML = `<div class="leaf card" role="dialog" aria-modal="true" aria-label="${esc(r.title)}"><p class="kicker">You are carrying</p><h2>${esc(r.title)}</h2>${r.text.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="row"><button class="go" data-shut>Put it away</button></div></div>`;
+  reader.hidden = false;
+  reader.querySelector<HTMLElement>('button')!.focus();
+}
+reader.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  if (t === reader || t.closest('[data-shut]')) reader.hidden = true;
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') reader.hidden = true;
+});
+
 panel.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('button');
   if (!b) return;
   if (b.dataset.act !== undefined) return act((meeting ? meeting.acts : acts(s))[Number(b.dataset.act)]);
   if (b.dataset.go) return go(b.dataset.go);
+  if (b.dataset.read) return show(b.dataset.read);
   if (b.dataset.do === 'wait' || b.dataset.do === 'hide') {
     said = b.dataset.do === 'hide' ? `You get ${PLACES.find((p) => p.id === s.at)!.hide}, and keep still.` : '';
     step(null, b.dataset.do === 'hide');

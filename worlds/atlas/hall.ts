@@ -224,6 +224,43 @@ function take(s: State, c: string): void {
 }
 const here = (s: State, id: string) => s.where[id] === s.at;
 
+/** What a carried thing is like when it is taken out and looked at again. */
+export function read(id: string, s: State): { title: string; text: string[] } {
+  const f = s.flags;
+  switch (id) {
+    case 'note':
+      return {
+        title: "Maren's note",
+        text: [
+          'Half a sheet of drafting paper, folded twice, in her quick hand.',
+          `"${s.name}. I have gone where I should have gone a year ago, and I could not take you. This is the best thing I ever made, and it is yours now. It shows who walks. It does not show why. It draws only where it has been carried. Do not let the Warden see it. M."`,
+          f.read ? 'On the back, smaller: "The nameless one will not hurt you. I am sorry I never told you about them."' : 'You have not turned it over.',
+        ],
+      };
+    case 'map':
+      return {
+        title: "Maren's map",
+        text: [
+          'Parchment, soft as cloth along the folds, sealed with an M in red wax when it came to you. It is warm, as if it had been in a pocket, even when it has not.',
+          'It shows who walks, and writes their names. It draws a room only once it has been carried into it. A room it merely knows is there, it draws as a ghost.',
+          s.know.some((k) => ['window', 'skylight', 'press', 'shaft'].includes(k)) ? 'The secret ways you have found are on it in red, and they stay.' : 'There is no red on it yet.',
+          f.nameless === undefined ? 'One pair of footprints on it has no name beside it.' : 'One pair of footprints on it has no name beside it. You have stood next to them.',
+        ],
+      };
+    case 'bread':
+      return { title: 'Bread and cheese', text: ['Half a loaf, still a little warm in the middle, and a heel of hard yellow cheese, in a cloth tied by the corners.', here(s, 'hesper') || has(s, 'doze') ? 'Hesper wrapped it for a journey without being asked to.' : 'Hesper will know exactly who took it.'] };
+    case 'line':
+      return {
+        title: "A surveyor's chain",
+        text: ['Sixty feet of light steel links, a brass ring at each end and a brass tag at every tenth link, for measuring ground. It would hold a good deal more than your weight.', s.at === 'leads' ? 'There is a chimney stack here to make it fast to.' : 'It wants something solid to be made fast to, and a drop worth the fright.'],
+      };
+    case 'key':
+      return { title: 'The river gate key', text: ['Black iron, as long as your hand, with a brass tag stamped RIVER. It hung on the third hook in the Warden\'s office.', 'The empty hook is going to be the first thing he sees in the morning.'] };
+    default:
+      return { title: CARRY[id] ?? '', text: [] };
+  }
+}
+
 /** How the night begins. */
 export const OPENING = (name: string): string[] => [
   `You wake because something is on your blanket. A square of folded parchment, and a note in Maren Oake's quick hand.`,
