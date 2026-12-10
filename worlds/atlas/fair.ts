@@ -13,27 +13,27 @@ import type { Act, Bearing, Chapter, Door, Place, Roamer, State, Walker } from '
  */
 
 const PLACES: Place[] = [
-  { id: 'wagons', name: 'The Wagon Lines', x: 90, y: 120, w: 240, h: 210, kind: 'street', floor: 'grass', hide: 'under a wagon, behind the wheel' },
-  { id: 'gate', name: 'The Toll Gate', x: 330, y: 230, w: 140, h: 100, kind: 'street', floor: 'sand' },
-  { id: 'auction', name: 'The Auction Tent', x: 470, y: 180, w: 180, h: 150, kind: 'tent', hide: 'under the block, behind the baize' },
-  { id: 'fortune', name: "The Seer's Van", x: 660, y: 260, w: 70, h: 70, round: true, above: true, kind: 'tent' },
-  { id: 'pens', name: 'The Beast Pens', x: 830, y: 180, w: 320, h: 150, kind: 'yard', floor: 'grass', hide: 'in among the goats' },
-  { id: 'pedlars', name: "Pedlars' Row", x: 200, y: 330, w: 950, h: 60, kind: 'street', floor: 'sand' },
-  { id: 'maps', name: 'The Map-pedlar', x: 330, y: 390, w: 160, h: 170, kind: 'tent' },
-  { id: 'names', name: 'The Namewright', x: 490, y: 390, w: 160, h: 170, kind: 'tent' },
-  { id: 'turn', name: 'The Fair Pole', x: 650, y: 390, w: 180, h: 170, kind: 'street', floor: 'sand' },
-  { id: 'lamps', name: "Venn's Lamps", x: 830, y: 390, w: 160, h: 170, kind: 'tent' },
-  { id: 'clocks', name: 'The Clockwife', x: 990, y: 390, w: 160, h: 170, kind: 'tent' },
-  { id: 'lantern', name: 'Lantern Row', x: 200, y: 560, w: 950, h: 60, kind: 'street', floor: 'sand' },
-  { id: 'knots', name: 'Rope and Knot', x: 330, y: 620, w: 160, h: 170, kind: 'tent' },
-  { id: 'songs', name: 'The Song-catcher', x: 490, y: 620, w: 160, h: 170, kind: 'tent' },
-  { id: 'cookfires', name: 'The Cookfires', x: 650, y: 620, w: 180, h: 170, kind: 'street', floor: 'sand', hide: 'behind the stacked firewood' },
-  { id: 'threekeys', name: 'The Three Keys', x: 830, y: 620, w: 160, h: 170, kind: 'tent' },
-  { id: 'pies', name: 'The Pie-wife', x: 990, y: 620, w: 160, h: 170, kind: 'tent' },
-  { id: 'whisper', name: 'Whisper Row', x: 200, y: 790, w: 950, h: 60, kind: 'street', floor: 'sand' },
-  { id: 'shore', name: 'The Strand', x: 200, y: 850, w: 700, h: 80, kind: 'street', floor: 'sand' },
-  { id: 'halt', name: 'Strand Halt', x: 900, y: 850, w: 250, h: 80, kind: 'street', floor: 'boards' },
-  { id: 'puppets', name: 'The Puppet Booth', x: 1150, y: 560, w: 60, h: 60, round: true, kind: 'tent' },
+  { id: 'wagons', name: 'The Wagon Lines', x: 90, y: 80, w: 260, h: 200, kind: 'street', floor: 'grass', hide: 'under a wagon, behind the wheel' },
+  { id: 'gate', name: 'The Toll Gate', x: 380, y: 220, w: 130, h: 110, kind: 'street', floor: 'sand' },
+  { id: 'auction', name: 'The Auction Tent', x: 580, y: 100, w: 210, h: 160, kind: 'tent', hide: 'under the block, behind the baize' },
+  { id: 'fortune', name: "The Seer's Van", x: 860, y: 180, w: 90, h: 90, round: true, above: true, kind: 'tent' },
+  { id: 'pens', name: 'The Beast Pens', x: 1010, y: 100, w: 330, h: 170, kind: 'yard', floor: 'grass', hide: 'in among the goats' },
+  { id: 'pedlars', name: "Pedlars' Row", x: 200, y: 330, w: 1300, h: 56, kind: 'street', floor: 'sand' },
+  { id: 'maps', name: 'The Map-pedlar', x: 250, y: 440, w: 150, h: 130, kind: 'tent' },
+  { id: 'names', name: 'The Namewright', x: 470, y: 440, w: 150, h: 130, kind: 'tent' },
+  { id: 'turn', name: 'The Fair Green', x: 690, y: 386, w: 320, h: 314, kind: 'street', floor: 'grass' },
+  { id: 'lamps', name: "Venn's Lamps", x: 1080, y: 500, w: 150, h: 140, kind: 'tent' },
+  { id: 'clocks', name: 'The Clockwife', x: 1300, y: 500, w: 150, h: 140, kind: 'tent' },
+  { id: 'lantern', name: 'Lantern Row', x: 200, y: 700, w: 1300, h: 56, kind: 'street', floor: 'sand' },
+  { id: 'knots', name: 'Rope and Knot', x: 250, y: 810, w: 150, h: 120, kind: 'tent' },
+  { id: 'songs', name: 'The Song-catcher', x: 470, y: 840, w: 150, h: 110, kind: 'tent' },
+  { id: 'cookfires', name: 'The Cookfires', x: 740, y: 756, w: 220, h: 234, kind: 'street', floor: 'sand', hide: 'behind the stacked firewood' },
+  { id: 'threekeys', name: 'The Three Keys', x: 1060, y: 840, w: 150, h: 110, kind: 'tent' },
+  { id: 'pies', name: 'The Pie-wife', x: 1300, y: 810, w: 150, h: 120, kind: 'tent' },
+  { id: 'whisper', name: 'Whisper Row', x: 200, y: 990, w: 1300, h: 56, kind: 'street', floor: 'sand' },
+  { id: 'shore', name: 'The Strand', x: 200, y: 1046, w: 800, h: 80, kind: 'street', floor: 'sand' },
+  { id: 'halt', name: 'Strand Halt', x: 1000, y: 1046, w: 500, h: 80, kind: 'street', floor: 'boards' },
+  { id: 'puppets', name: 'The Puppet Booth', x: 1500, y: 688, w: 80, h: 80, round: true, kind: 'tent' },
 ];
 
 const DOORS: Door[] = [
@@ -58,7 +58,7 @@ const DOORS: Door[] = [
   { a: 'whisper', b: 'shore' },
   { a: 'whisper', b: 'halt' },
   { a: 'shore', b: 'halt' },
-  { a: 'cookfires', b: 'threekeys', secret: 'flap' },
+  { a: 'cookfires', b: 'threekeys', secret: 'flap', path: [[960, 895], [1060, 895]] },
 ];
 
 const VERSE = '"Nine stones out, and the tenth is under; keep the lamp on your left-hand side; wait for the bell that the sea took from us; and walk when the road comes out of the tide."';
@@ -190,7 +190,7 @@ function look(s: State): string {
     case 'names':
       return "The Namewright. A bare tent, a table, a ledger, and a very old woman with a pen. People wait on a bench to buy a name for a child, or a boat, or to sell one they are tired of. The ledger is in two columns, and one is a good deal longer than the other.";
     case 'turn':
-      return 'The Fair Pole, where the rows cross. A ship\'s mast set in the sand, hung with lanterns to the top. Whoever is going anywhere in the Fair goes past it, sooner or later.';
+      return "The Fair Green, where the rows meet. A ship's mast is set in the turf, hung with lanterns to the top, with bunting going out from it to every corner, and room all round for people to stand about and be seen. Whoever is going anywhere in the Fair crosses it, sooner or later.";
     case 'lamps':
       return here(s, 'ysolt')
         ? "Venn's Lamps. Hundreds, all lit, and the tent is not hot. Ysolt Venn is trimming a wick with a pair of gold scissors. Her lamps do not flicker when you breathe on them. In the light of the nearest, the stitching on your jacket is exactly the colour it is."
@@ -498,29 +498,36 @@ function read(id: string, s: State): { title: string; text: string[] } {
 }
 
 /** A stall: a table across the back, and whatever it sells. */
-const stall = (goods: string) => `<rect x="24" y="118" width="112" height="22"/>${goods}`;
+const stall = (goods: string, h = 130) => `<rect x="24" y="${h - 36}" width="102" height="20"/>${goods}`;
+const lanterns = (r: number) => row(16, (i) => `<circle cx="${40 + i * 81}" cy="8" r="${r}"/>${r > 3 ? `<circle cx="${40 + i * 81}" cy="8" r="1.5"/>` : ''}`);
 const FURNISH: Record<string, string> = {
-  wagons: row(3, (i) => `<rect x="${24 + i * 70}" y="${50 + (i % 2) * 70}" width="52" height="30" rx="5"/><circle cx="${32 + i * 70}" cy="${46 + (i % 2) * 70}" r="6"/><circle cx="${68 + i * 70}" cy="${46 + (i % 2) * 70}" r="6"/><circle cx="${32 + i * 70}" cy="${84 + (i % 2) * 70}" r="6"/><circle cx="${68 + i * 70}" cy="${84 + (i % 2) * 70}" r="6"/>`),
-  gate: '<circle cx="30" cy="80" r="5"/><circle cx="110" cy="80" r="5"/><path d="M30 80q40 12 80 0"/><rect x="100" y="36" width="20" height="16"/>',
-  auction: row(3, (i) => `<path d="M24 ${70 + i * 22}h132"/>`) + '<rect x="72" y="34" width="36" height="20"/>',
-  fortune: '<circle cx="35" cy="35" r="12"/><path d="M29 35h12M35 29v12"/>',
-  pens: row(4, (i) => `<rect x="${16 + i * 74}" y="44" width="62" height="88"/>`) + '<path d="M16 88h296"/>',
-  pedlars: row(12, (i) => `<circle cx="${40 + i * 78}" cy="8" r="3"/>`),
-  lantern: row(12, (i) => `<circle cx="${40 + i * 78}" cy="8" r="4"/><circle cx="${40 + i * 78}" cy="8" r="1.5"/>`),
-  whisper: row(6, (i) => `<circle cx="${60 + i * 160}" cy="8" r="3"/>`),
-  turn: '<circle cx="90" cy="85" r="9"/><circle cx="90" cy="85" r="3"/>' + row(8, (i) => `<path d="M90 85L${90 + Math.cos((i / 8) * 6.283) * 64} ${85 + Math.sin((i / 8) * 6.283) * 64}" stroke-dasharray="2 5"/>`),
-  maps: stall(row(4, (i) => `<rect x="${22 + i * 30}" y="40" width="22" height="30"/>`)),
-  names: stall('<rect x="52" y="60" width="56" height="34"/><path d="M80 60v34"/>'),
-  lamps: stall(row(10, (i) => `<circle cx="${28 + (i % 5) * 26}" cy="${50 + Math.floor(i / 5) * 30}" r="6"/><circle cx="${28 + (i % 5) * 26}" cy="${50 + Math.floor(i / 5) * 30}" r="1.6"/>`)),
-  clocks: stall(row(6, (i) => `<circle cx="${34 + (i % 3) * 46}" cy="${50 + Math.floor(i / 3) * 34}" r="11"/><path d="M${34 + (i % 3) * 46} ${50 + Math.floor(i / 3) * 34}l${5 - i * 2} -6"/>`)),
-  knots: stall(row(4, (i) => `<circle cx="${36 + i * 30}" cy="60" r="10"/><circle cx="${36 + i * 30}" cy="60" r="5"/>`)),
-  songs: stall(row(10, (i) => `<rect x="${24 + (i % 5) * 24}" y="${40 + Math.floor(i / 5) * 34}" width="14" height="22" rx="4"/>`)),
-  cookfires: row(6, (i) => `<circle cx="${90 + Math.cos((i / 6) * 6.283) * 46}" cy="${88 + Math.sin((i / 6) * 6.283) * 46}" r="10"/><circle cx="${90 + Math.cos((i / 6) * 6.283) * 46}" cy="${88 + Math.sin((i / 6) * 6.283) * 46}" r="4"/>`) + '<rect x="146" y="20" width="24" height="40"/><path d="M146 30h24M146 40h24M146 50h24"/>',
-  threekeys: stall(row(15, (i) => `<rect x="${26 + (i % 5) * 22}" y="${34 + Math.floor(i / 5) * 22}" width="16" height="14"/>`)),
-  pies: stall('<rect x="50" y="40" width="60" height="50" rx="20"/><path d="M62 90v-20h36v20"/>'),
-  shore: row(5, (i) => `<path d="M${40 + i * 130} ${50 + (i % 2) * 12}q10-6 20 0t20 0" stroke-dasharray="3 4"/>`),
-  halt: '<rect x="196" y="20" width="6" height="40"/><circle cx="199" cy="16" r="6"/><rect x="30" y="18" width="90" height="16"/>',
-  puppets: '<rect x="18" y="18" width="24" height="24"/><path d="M18 26h24"/>',
+  wagons: row(3, (i) => `<rect x="${28 + i * 76}" y="${50 + (i % 2) * 70}" width="52" height="30" rx="5"/><circle cx="${36 + i * 76}" cy="${46 + (i % 2) * 70}" r="6"/><circle cx="${72 + i * 76}" cy="${46 + (i % 2) * 70}" r="6"/><circle cx="${36 + i * 76}" cy="${84 + (i % 2) * 70}" r="6"/><circle cx="${72 + i * 76}" cy="${84 + (i % 2) * 70}" r="6"/>`),
+  gate: '<circle cx="26" cy="86" r="5"/><circle cx="104" cy="86" r="5"/><path d="M26 86q39 12 78 0"/><rect x="92" y="40" width="20" height="16"/>',
+  auction: row(3, (i) => `<path d="M28 ${78 + i * 22}h154"/>`) + '<rect x="86" y="38" width="38" height="20"/>',
+  fortune: '<path d="M38 45h14M45 38v14"/>',
+  pens: row(4, (i) => `<rect x="${16 + i * 76}" y="44" width="64" height="104"/>`) + '<path d="M16 96h292"/>',
+  pedlars: lanterns(3),
+  lantern: lanterns(4),
+  whisper: row(8, (i) => `<circle cx="${60 + i * 168}" cy="8" r="3"/>`),
+  turn:
+    '<circle cx="160" cy="157" r="10"/><circle cx="160" cy="157" r="3.5"/><circle cx="160" cy="157" r="92" stroke-dasharray="2 7"/>' +
+    row(8, (i) => `<path d="M160 157L${160 + Math.cos((i / 8) * 6.283 + 0.39) * 138} ${157 + Math.sin((i / 8) * 6.283 + 0.39) * 138}" stroke-dasharray="6 3 1 3"/>`) +
+    row(6, (i) => `<rect x="${154 + Math.cos((i / 6) * 6.283) * 58}" y="${153 + Math.sin((i / 6) * 6.283) * 58}" width="12" height="8" rx="2"/>`) +
+    '<circle cx="62" cy="258" r="20"/><circle cx="62" cy="258" r="6"/>' +
+    row(6, (i) => `<path d="M62 258L${62 + Math.cos((i / 6) * 6.283) * 20} ${258 + Math.sin((i / 6) * 6.283) * 20}"/>`) +
+    '<rect x="238" y="40" width="46" height="22" rx="3"/><path d="M244 62v8M278 62v8"/>',
+  maps: stall(row(4, (i) => `<rect x="${20 + i * 29}" y="36" width="21" height="28"/>`)),
+  names: stall('<rect x="47" y="42" width="56" height="34"/><path d="M75 42v34"/>'),
+  lamps: stall(row(10, (i) => `<circle cx="${25 + (i % 5) * 25}" cy="${42 + Math.floor(i / 5) * 28}" r="6"/><circle cx="${25 + (i % 5) * 25}" cy="${42 + Math.floor(i / 5) * 28}" r="1.6"/>`), 140),
+  clocks: stall(row(6, (i) => `<circle cx="${32 + (i % 3) * 43}" cy="${42 + Math.floor(i / 3) * 30}" r="11"/><path d="M${32 + (i % 3) * 43} ${42 + Math.floor(i / 3) * 30}l${5 - i * 2} -6"/>`), 140),
+  knots: stall(row(4, (i) => `<circle cx="${32 + i * 29}" cy="50" r="10"/><circle cx="${32 + i * 29}" cy="50" r="5"/>`), 120),
+  songs: stall(row(10, (i) => `<rect x="${22 + (i % 5) * 23}" y="${28 + Math.floor(i / 5) * 24}" width="13" height="18" rx="4"/>`), 110),
+  cookfires: row(6, (i) => `<circle cx="${110 + Math.cos((i / 6) * 6.283) * 60}" cy="${125 + Math.sin((i / 6) * 6.283) * 60}" r="11"/><circle cx="${110 + Math.cos((i / 6) * 6.283) * 60}" cy="${125 + Math.sin((i / 6) * 6.283) * 60}" r="4"/>`) + '<rect x="186" y="150" width="24" height="44"/><path d="M186 161h24M186 172h24M186 183h24"/>',
+  threekeys: stall(row(15, (i) => `<rect x="${22 + (i % 5) * 22}" y="${26 + Math.floor(i / 5) * 16}" width="16" height="11"/>`), 110),
+  pies: stall('<rect x="45" y="30" width="60" height="44" rx="20"/><path d="M57 74v-18h36v18"/>', 120),
+  shore: row(6, (i) => `<path d="M${40 + i * 126} ${50 + (i % 2) * 12}q10-6 20 0t20 0" stroke-dasharray="3 4"/>`),
+  halt: '<rect x="396" y="20" width="6" height="40"/><circle cx="399" cy="16" r="6"/><rect x="60" y="18" width="120" height="16"/>',
+  puppets: '<rect x="28" y="28" width="24" height="24"/><path d="M28 36h24"/>',
 };
 
 export const FAIR: Chapter = {
@@ -609,16 +616,19 @@ export const FAIR: Chapter = {
   carry: CARRY,
   read,
   sheet: {
+    size: [1700, 1280],
     furnish: FURNISH,
     ornaments: () =>
-      rose(1290, 300, 40) +
-      waves(60, 965, 1340, 1030) +
-      plate(1070, 36, 'The Dawn Fair', 'as it stands on Salt Strand, this night only') +
-      `<text x="560" y="1010" text-anchor="middle" font-size="14" font-style="italic" fill="${INK}" opacity="0.7">the sea, a long way out</text>`,
+      rose(1570, 270, 40) +
+      waves(60, 1160, 1640, 1250) +
+      plate(1380, 40, 'The Dawn Fair', 'as it stands on Salt Strand, this night only') +
+      // Dune grass round the edges of it, and the trodden ground between the tents.
+      row(26, (i) => `<path d="M${70 + ((i * 197) % 1560)} ${i % 2 ? 60 + ((i * 31) % 30) : 300 + ((i * 53) % 24)}l-4-9m6 9v-11m2 11l4-9" stroke="${INK}" stroke-width="0.8" fill="none" opacity="${i % 2 ? 0.4 : 0}"/>`) +
+      `<text x="850" y="1226" text-anchor="middle" font-size="14" font-style="italic" fill="${INK}" opacity="0.7">the sea, a long way out</text>`,
     extra: (firm) =>
       firm('halt')
-        ? `<path d="M1150 884H1380M1150 898H1380" stroke="${INK}" stroke-width="1.6" fill="none"/>${row(12, (i) => `<path d="M${1162 + i * 19} 878v26" stroke="${INK}" stroke-width="1.2"/>`)}<text x="1190" y="924" font-size="11" letter-spacing="1.8" fill="${INK}" opacity="0.6" stroke="none">THE EMBER LINE</text>`
+        ? `<path d="M1500 1080H1680M1500 1094H1680" stroke="${INK}" stroke-width="1.6" fill="none"/>${row(9, (i) => `<path d="M${1512 + i * 19} 1074v26" stroke="${INK}" stroke-width="1.2"/>`)}<text x="1510" y="1122" font-size="11" letter-spacing="1.8" fill="${INK}" opacity="0.6" stroke="none">THE EMBER LINE</text>`
         : '',
-    labels: '<text x="96" y="108">THE DUNES</text><text x="210" y="952">SALT STRAND, AT LOW WATER</text>',
+    labels: '<text x="96" y="66">THE DUNES</text><text x="210" y="1150">SALT STRAND, AT LOW WATER</text>',
   },
 };

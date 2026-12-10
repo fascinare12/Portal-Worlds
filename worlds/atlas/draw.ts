@@ -21,13 +21,14 @@ export const RED = '#8a3324';
 export const FLOOR = '#eedfb8';
 export const WATER = '#4d6a78';
 /** The size of the sheet. */
-export const W = 1400;
-export const H = 1064;
+export let W = 1400;
+export let H = 1064;
 
 /** The chapter whose sheet is on the desk. */
 let C: Chapter;
 export function use(c: Chapter): void {
   C = c;
+  [W, H] = c.sheet.size ?? [1400, 1064];
 }
 export const place = (id: string): Place => C.places.find((p) => p.id === id)!;
 export const doors = (): Door[] => C.doors;
@@ -84,6 +85,7 @@ const DEFS = `<defs>
   <pattern id="boards" width="40" height="11" patternUnits="userSpaceOnUse"><path d="M0 11h40M0 5.5h40M12 0v5.5M30 5.5v5.5" fill="none" stroke="${INK}" stroke-width="0.6" opacity="0.32"/></pattern>
   <pattern id="sand" width="26" height="20" patternUnits="userSpaceOnUse"><path d="M3 4h.1M14 9h.1M22 3h.1M8 15h.1M19 17h.1" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" opacity="0.3"/></pattern>
   <pattern id="grass" width="24" height="18" patternUnits="userSpaceOnUse"><path d="M4 8l1-4M6 8l1-3M16 15l1-4M18 15l1-3" fill="none" stroke="#4d5a2c" stroke-width="0.8" opacity="0.45"/></pattern>
+  <pattern id="roof" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="5" height="5" fill="#dcc592"/><line x1="0" y1="0" x2="5" y2="0" stroke="${INK}" stroke-width="0.9" opacity="0.35"/></pattern>
   <pattern id="canvas" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#efe2bf"/><rect width="7" height="16" fill="#e3cf9f"/></pattern>
 </defs>`;
 
@@ -169,6 +171,85 @@ function doorway(x: number, y: number, upright: boolean, dim: number): string {
 }
 
 
+/** A path worn across open ground from one thing to the next. */
+function trodden(a: number[], b: number[], dim: number): string {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const len = Math.hypot(dx, dy);
+  const [nx, ny] = [(-dy / len) * 7, (dx / len) * 7];
+  return `<g opacity="${dim * 0.8}" stroke="${INK}" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round" fill="none"><path d="M${a[0] + nx} ${a[1] + ny}L${b[0] + nx} ${b[1] + ny}M${a[0] - nx} ${a[1] - ny}L${b[0] - nx} ${b[1] - ny}"/></g>`;
+}
+/** A house door as a town map shows it: a step on the street. */
+function doorstep(x: number, y: number, upright: boolean, dim: number): string {
+  return upright
+    ? `<rect x="${x - 5}" y="${y - 9}" width="10" height="18" fill="#f2e6c4" stroke="${INK}" stroke-width="1.3" opacity="${dim}"/>`
+    : `<rect x="${x - 9}" y="${y - 5}" width="18" height="10" fill="#f2e6c4" stroke="${INK}" stroke-width="1.3" opacity="${dim}"/>`;
+}
+/** A building seen from above, as a town map draws one: its outline, the ridge of its roof, and the hips running down to the corners. */
+function roofed(p: Place, fresh: string): string {
+  const [x, y, w, h] = [p.x + 3, p.y + 3, p.w - 6, p.h - 6];
+  const k = Math.min(w, h) * 0.42;
+  const ridge = w >= h ? `M${x + k} ${y + h / 2}H${x + w - k}` : `M${x + w / 2} ${y + k}V${y + h - k}`;
+  const hips =
+    w >= h
+      ? `M${x} ${y}L${x + k} ${y + h / 2}L${x} ${y + h}M${x + w} ${y}L${x + w - k} ${y + h / 2}L${x + w} ${y + h}`
+      : `M${x} ${y}L${x + w / 2} ${y + k}L${x + w} ${y}M${x} ${y + h}L${x + w / 2} ${y + h - k}L${x + w} ${y + h}`;
+  return `<rect x="${x + 5}" y="${y + 5}" width="${w}" height="${h}" fill="#3a2510" opacity="0.22"/><rect class="parapet${fresh}" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#roof)" stroke="${INK}" stroke-width="2.4"/><path d="${ridge}" stroke="${INK}" stroke-width="1.6" fill="none" opacity="0.8"/><path d="${hips}" stroke="${INK}" stroke-width="0.9" fill="none" opacity="0.55"/>`;
+}
+/** A tent seen from above: a scalloped edge, the seams running up to the poles, and guy ropes pegged out all round. */
+function pitched(p: Place, fresh: string): string {
+  const [cx, cy] = [p.x + p.w / 2, p.y + p.h / 2];
+  let out = '';
+  if (p.round) {
+    const r = p.w / 2;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      out += `<path d="M${cx} ${cy}L${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r}" stroke="${INK}" stroke-width="0.7" opacity="0.4"/><path d="M${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r}L${cx + Math.cos(a) * (r + 13)} ${cy + Math.sin(a) * (r + 13)}" stroke="${INK}" stroke-width="0.8"/><circle cx="${cx + Math.cos(a) * (r + 13)}" cy="${cy + Math.sin(a) * (r + 13)}" r="1.6" fill="${INK}"/>`;
+    }
+    return `${out}<circle class="parapet${fresh}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r - 4}" fill="none" stroke="${INK}" stroke-width="3.4" stroke-dasharray="0.1 8" stroke-linecap="round" opacity="0.7"/><circle cx="${cx}" cy="${cy}" r="3" fill="${INK}"/>`;
+  }
+  const [x, y, w, h] = [p.x, p.y, p.w, p.h];
+  // Two poles along the long way of it, and a seam from each down to the corners.
+  const k = Math.min(w, h) * 0.5;
+  const [ax, ay, bx, by] = w >= h ? [x + k, cy, x + w - k, cy] : [cx, y + k, cx, y + h - k];
+  const seams = w >= h ? `M${x} ${y}L${ax} ${ay}L${x} ${y + h}M${x + w} ${y}L${bx} ${by}L${x + w} ${y + h}M${ax} ${ay}L${bx} ${by}` : `M${x} ${y}L${ax} ${ay}L${x + w} ${y}M${x} ${y + h}L${bx} ${by}L${x + w} ${y + h}M${ax} ${ay}L${bx} ${by}`;
+  out += `<path d="${seams}" stroke="${INK}" stroke-width="0.8" fill="none" opacity="0.38"/>`;
+  // Guy ropes, from the corners and along the sides.
+  const pegs: number[][] = [];
+  for (const [px, py, dx, dy] of [[x, y, -1, -1], [x + w, y, 1, -1], [x, y + h, -1, 1], [x + w, y + h, 1, 1]]) pegs.push([px, py, px + dx * 11, py + dy * 11]);
+  for (let i = 1; i < Math.round(w / 45); i++) {
+    const px = x + (i * w) / Math.round(w / 45);
+    pegs.push([px, y, px, y - 13], [px, y + h, px, y + h + 13]);
+  }
+  for (let i = 1; i < Math.round(h / 45); i++) {
+    const py = y + (i * h) / Math.round(h / 45);
+    pegs.push([x, py, x - 13, py], [x + w, py, x + w + 13, py]);
+  }
+  for (const [x0, y0, x1, y1] of pegs) out += `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="${INK}" stroke-width="0.8"/><circle cx="${x1}" cy="${y1}" r="1.6" fill="${INK}"/>`;
+  return `${out}<rect class="parapet${fresh}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="none" stroke="${INK}" stroke-width="2"/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="3" fill="none" stroke="${INK}" stroke-width="3.4" stroke-dasharray="0.1 8" stroke-linecap="round" opacity="0.7"/><circle cx="${ax}" cy="${ay}" r="2.6" fill="${INK}"/><circle cx="${bx}" cy="${by}" r="2.6" fill="${INK}"/>`;
+}
+/** The houses nobody in the story goes into: a block of them, in rows along its streets, with their gardens behind. */
+export function houses(x0: number, y0: number, x1: number, y1: number, seed = 1): string {
+  let n = seed * 7919;
+  const rnd = () => ((n = (n * 16807) % 2147483647) % 1000) / 1000;
+  let out = '';
+  const one = (x: number, y: number, w: number, h: number) => {
+    const k = Math.min(w, h) * 0.42;
+    out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d8c08c" stroke="${INK}" stroke-width="1"/><path d="${w >= h ? `M${x + k} ${y + h / 2}H${x + w - k}` : `M${x + w / 2} ${y + k}V${y + h - k}`}" stroke="${INK}" stroke-width="0.8"/>`;
+  };
+  const deep = y1 - y0;
+  const rows = deep > 120 ? [y0, y1] : [y0];
+  for (const [i, ry] of rows.entries()) {
+    for (let x = x0; x < x1 - 20; ) {
+      const w = Math.min(x1 - x, 24 + Math.floor(rnd() * 22));
+      const h = Math.min(deep, 20 + Math.floor(rnd() * 14));
+      if (rnd() > 0.12) one(x, i === 0 ? ry : ry - h, w, h);
+      x += w + (rnd() > 0.7 ? 8 : 2);
+    }
+  }
+  if (deep > 120) out += `<rect x="${x0 + 6}" y="${y0 + 42}" width="${x1 - x0 - 12}" height="${deep - 84}" fill="url(#grass)" stroke="${INK}" stroke-width="0.5" stroke-dasharray="2 4" opacity="0.7"/>`;
+  return `<g opacity="0.55" filter="url(#hand)">${out}</g>`;
+}
+
 /** Draws the whole plan as it is at this moment. */
 export function render(v: View): string {
   let out = DEFS + parchment() + C.sheet.ornaments();
@@ -193,21 +274,23 @@ export function render(v: View): string {
       walls += `${shape} fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="2 9" opacity="0.6"/><path d="M${p.x + 14} ${p.y + 14}L${p.x + p.w - 14} ${p.y + p.h - 14}M${p.x + p.w - 14} ${p.y + 14}L${p.x + 14} ${p.y + p.h - 14}" stroke="${INK}" stroke-width="0.8" stroke-dasharray="5 6" opacity="0.4"/>`;
     } else if (f) {
       if (C.sheet.outer) outer += C.sheet.outer(p);
-      const fill = kind === 'tent' ? 'url(#canvas)' : kind === 'street' ? 'rgba(238,223,184,0.55)' : FLOOR;
+      const fill = kind === 'tent' ? 'url(#canvas)' : kind === 'house' ? 'url(#roof)' : kind === 'street' ? 'rgba(238,223,184,0.55)' : FLOOR;
       floors += `<g class="floor${fresh}">${shape} fill="${fill}"/>${p.floor ? `${shape} fill="url(#${p.floor})"/>` : ''}</g>`;
       // Stone walls are thick, and hatched as a mason's plan hatches them. A yard has a kerb or a parapet, a street nothing, a tent its canvas.
-      if (kind === 'room') walls += `${shape} class="wall${fresh}" fill="none" stroke="url(#stone)" stroke-width="9" pathLength="1"/>`;
+      if (kind === 'house') walls += roofed(p, fresh);
+      else if (kind === 'tent') walls += pitched(p, fresh);
+      else if (kind === 'room') walls += `${shape} class="wall${fresh}" fill="none" stroke="url(#stone)" stroke-width="9" pathLength="1"/>`;
       else if (kind === 'yard') walls += `${shape} class="parapet${fresh}" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="14 5"/>`;
-      else if (kind === 'tent') walls += `${shape} class="parapet${fresh}" fill="none" stroke="${INK}" stroke-width="3.4"/>${shape} class="parapet${fresh}" fill="none" stroke="${INK}" stroke-width="9" stroke-dasharray="1.5 22" opacity="0.8"/>`;
       else walls += `${shape} class="parapet${fresh}" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="1 7" opacity="0.5"/>`;
-      inside += `<g class="things${fresh}" transform="translate(${p.x} ${p.y})" fill="none" stroke="${INK}" stroke-width="1" opacity="0.5">${C.sheet.furnish[p.id] ?? ''}</g>`;
+      if (kind !== 'house') inside += `<g class="things${fresh}" transform="translate(${p.x} ${p.y})" fill="none" stroke="${INK}" stroke-width="1" opacity="0.5">${C.sheet.furnish[p.id] ?? ''}</g>`;
     } else walls += `${shape} fill="none" stroke="${INK}" stroke-width="${kind === 'street' ? 1.2 : 2}" stroke-dasharray="8 6" opacity="0.4"/>`;
     const small = p.h < 60;
     const tone = gone ? 0.45 : f ? 0.95 : 0.5;
     // A tower's name is written beside it, outside, since there is no room for it within.
-    labels += p.round
+    // A tower's name is written outside it; a great round room has space for its own.
+    labels += p.round && p.w <= 150
       ? `<text x="${p.x < W / 2 ? p.x + p.w - 12 : p.x + 12}" y="${p.above ? p.y - 9 : p.y < 540 ? p.y + p.h + 17 : p.y - 9}" text-anchor="${p.x < W / 2 ? 'end' : 'start'}" font-size="12" font-style="italic" fill="${INK}" opacity="${tone}">${p.name}</text>`
-      : `<text x="${small ? p.x + 14 : cx}" y="${p.y + (small ? 17 : 23)}" text-anchor="${small ? 'start' : 'middle'}" font-size="${p.w < 125 ? 12 : 14.5}" font-style="italic" letter-spacing="0.5" fill="${INK}" opacity="${tone}" ${gone ? 'text-decoration="line-through"' : ''}>${p.name}</text>`;
+      : `<text x="${small ? p.x + 14 : cx}" y="${p.y + (small ? 17 : p.round ? 40 : 23)}" text-anchor="${small ? 'start' : 'middle'}" font-size="${p.w < 125 ? 12 : 14.5}" font-style="italic" letter-spacing="0.5" fill="${INK}" opacity="${tone}" ${gone ? 'text-decoration="line-through"' : ''}>${p.name}</text>`;
     if (v.moves.includes(p.id))
       labels += p.round
         ? `<circle class="go" data-go="${p.id}" cx="${cx}" cy="${cy}" r="${r - 6}" fill="rgba(138,51,36,0.08)" stroke="${RED}" stroke-width="2.4" stroke-dasharray="6 5"/>`
@@ -233,7 +316,9 @@ export function render(v: View): string {
     if (!walled(place(d.a)) && !walled(place(d.b))) continue;
     const dim = firm(d.a) && firm(d.b) ? 1 : firm(d.a) || firm(d.b) ? 0.75 : 0.35;
     const [a, b] = line;
-    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1) ways += stair(a, b, dim);
+    const soft = [place(d.a), place(d.b)].some((p) => p.kind === 'tent' || p.kind === 'house' || p.kind === 'street');
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1) ways += soft ? trodden(a, b, dim) : stair(a, b, dim);
+    else if ([place(d.a), place(d.b)].some((p) => p.kind === 'house')) ways += doorstep(a[0], a[1], place(d.a).x + place(d.a).w === a[0] || place(d.a).x === a[0], dim);
     else ways += doorway(a[0], a[1], place(d.a).x + place(d.a).w === a[0] || place(d.a).x === a[0], dim);
   }
 

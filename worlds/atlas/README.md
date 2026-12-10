@@ -4,13 +4,15 @@ The world behind the ink-brown pool: a story that is walked through on a map.
 The map shows the footprints of everyone nearby, each pair with its name, and
 the reader decides where to go and when by watching them.
 
-It is planned as one long story across ten maps. **Three are made:** the
+It is planned as one long story across ten maps. **Five are made:** the
 Hall (a castle where the kingdom's maps are drawn), Low Harrow (a harbour
-town at the fall of the tide) and the Dawn Fair (a night market on a beach
-that is taken down, row by row, before sunrise). The reader is an apprentice
+town at the fall of the tide), the Dawn Fair (a night market on a beach
+that is taken down, row by row, before sunrise), the Ember Line (a train)
+and the Index at Vell (the house where the name of every place is kept). The reader is an apprentice
 of the Hall, and types their own name.
 
-Each chapter is one file (`hall.ts`, `harrow.ts`, `fair.ts`) exporting a
+Each chapter is one file (`hall.ts`, `harrow.ts`, `fair.ts`, `ember.ts`,
+`vell.ts`) exporting a
 `Chapter` as described in `types.ts`: its places, doors, walkers, what can be
 done where, how it ends and what it hands on to the next. `main.ts`, `draw.ts`
 and `live.ts` know nothing about any particular chapter. What a chapter hands
@@ -115,3 +117,36 @@ and cannot be entered. Mr Quince will sell Plate 61 for the last letter of
 your name, the verse of the waysong, Maren's note, or a lamp from Ysolt Venn,
 who wants the fiddler's tune for it. At step 25 somebody in grey gloves buys
 the page if you have not. The chapter ends on the night train.
+
+## Chapter four: the Ember Line
+
+Seventeen places in one line, on a sheet nearly twice the usual width that is
+scrolled along (`sheet.size`). Thirty steps to Vell. The conductor walks the
+train and wants a ticket: the first meeting is a warning, the second the
+guard's van, the third the galley and a chit. A ticket can be had by washing
+plates, by carrying tea to Dame Pell in Compartment B, or from the card game
+if Tobin is with you. The one in grey gloves walks the train looking for the
+page and takes it the second time you are met carrying it; it can be sealed
+in the Vell mail sack, or taken back out of the grey case while they are at
+table (steps 12 to 15 and 24 to 26). At step 22 the rear three vehicles are
+left behind. Four endings: carried through, by the night mail, taken back,
+empty-handed.
+
+## Chapter five: the Index at Vell
+
+Seventeen places round a domed reading room. Thirty steps to the closing
+bell. In by a reader's token, by signing the book (reading room and catalogue
+only), or down the parcel chute. The slip for Quill Rock is in the N to Z
+catalogue and points to the Cage, which opens with the Keeper's key or by the
+book hoist from the bindery. If the one in gloves has the page it reaches the
+Office of Erasures at step 18 and is struck at step 21 unless you are there
+to dispute it. Four endings: written back, a fair copy, by heart, put out at
+closing.
+
+## How the sheets are drawn
+
+A place's `kind` decides how it looks: `room` (thick hatched stone walls and
+what stands inside), `yard`, `street`, `tent` (canvas, seams, guy ropes and
+pegs) and `house` (a roof seen from above, as on a town map). A door between
+two things that do not touch is a stair between rooms and a trodden path
+anywhere else. `houses()` fills a block with the buildings nobody goes into.

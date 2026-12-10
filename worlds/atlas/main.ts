@@ -1,11 +1,13 @@
 import './atlas.css';
-import { W, folded, place as placed, render, use } from './draw';
+import { H, W, folded, place as placed, render, use } from './draw';
 import type { View } from './draw';
 import { clear, stage, where } from './live';
 import type { Part } from './live';
+import { EMBER } from './ember';
 import { FAIR } from './fair';
 import { HALL } from './hall';
 import { HARROW } from './harrow';
+import { VELL } from './vell';
 import { called, roams } from './types';
 import type { Act, Chapter, Meeting, State } from './types';
 
@@ -22,7 +24,7 @@ import type { Act, Chapter, Meeting, State } from './types';
  * found out and given up in one is carried into the next.
  */
 
-const CHAPTERS: Chapter[] = [HALL, HARROW, FAIR];
+const CHAPTERS: Chapter[] = [HALL, HARROW, FAIR, EMBER, VELL];
 const ORDINAL = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 /** What comes after the last chapter that is drawn. */
 const NEXT = 'Chapter four, the Ember Line, is not drawn yet.';
@@ -101,6 +103,10 @@ const secretsOf = (c: Chapter) => c.doors.filter((d) => d.secret).map((d) => d.s
 function turnTo(c: Chapter): void {
   C = c;
   use(c);
+  // Each chapter's sheet is as long as the place it draws.
+  for (const id of ['map', 'live']) document.getElementById(id)?.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const sh = document.getElementById('sheet');
+  if (sh) sh.style.aspectRatio = `${W} / ${H}`;
 }
 /** What is carried into a chapter: whatever the ones before it handed on, or what they are supposed to have. */
 function pastFor(c: Chapter): Record<string, number> {
@@ -251,13 +257,14 @@ function fit(): void {
   const w = scroll.clientWidth - 24;
   const h = scroll.clientHeight - 24;
   const whole = Math.max(220, Math.min(w, (h * 1400) / 1064));
-  sheet.style.width = `${Math.round(whole * (isFolded ? 1 : zoom))}px`;
+  // A longer sheet is drawn to the same scale as the others, and runs off to be scrolled along.
+  sheet.style.width = `${Math.round(whole * (isFolded ? 1 : zoom) * (isFolded ? 1 : W / 1400))}px`;
 }
 /** Brings the room the reader is in to the middle of what can be seen. */
 function centre(smooth: boolean): void {
   const p = placed(s.at);
   const k = sheet.offsetWidth / W;
-  const [x, y] = isFolded ? [700, 532] : [p.x + p.w / 2, p.y + p.h / 2];
+  const [x, y] = isFolded ? [W / 2, H / 2] : [p.x + p.w / 2, p.y + p.h / 2];
   scroll.scrollTo({ left: sheet.offsetLeft + x * k - scroll.clientWidth / 2, top: sheet.offsetTop + y * k - scroll.clientHeight / 2, behavior: smooth ? 'smooth' : 'auto' });
 }
 function resize(by: number): void {
