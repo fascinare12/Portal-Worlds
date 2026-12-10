@@ -93,8 +93,7 @@ where, and nothing else, from anybody.
 
 ## Not done
 
-- Chapters two to ten.
-- Nothing yet reads what was carried out of chapter one.
+- Chapters eight to ten.
 - No sound.
 - On a phone the map is small; the "Go to" lines do the work there.
 - The pool in the wood has nothing on it yet.
@@ -143,10 +142,32 @@ Office of Erasures at step 18 and is struck at step 21 unless you are there
 to dispute it. Four endings: written back, a fair copy, by heart, put out at
 closing.
 
+## Chapter six: the Wandering Wood
+
+Fourteen clearings, a hut and a surveyors' ride. Thirty steps to dark. The
+paths marked with white stones keep still; the rest come and go every five
+steps, and a path that is not there is not drawn. Up to three paths can be
+drawn firmly so that they stay. Maren's cold fire is in the middle. Two
+surveyors walk the ride and the hearth and take you back to the east stile if
+they meet you; the ride closes for good if the pegs are pulled at both ends.
+Four endings: on her heels, by the Warden's line, through the wood, a night in
+the wood.
+
+## Chapter seven: the Listeners' Stair
+
+Ten landings and a Listener on every second one. Each is awake three steps and
+asleep three, each out of step with the one below, and all are asleep for two
+steps in every ten when the gulls go quiet. An awake Listener asks for a name
+and keeps it. A goat track from the hermit's cell misses the Fourth and Sixth
+Landings. Four endings: past them all asleep, a name you could spare, the
+Stair has your name, a night on the Stair.
+
 ## How the sheets are drawn
 
 A place's `kind` decides how it looks: `room` (thick hatched stone walls and
 what stands inside), `yard`, `street`, `tent` (canvas, seams, guy ropes and
 pegs) and `house` (a roof seen from above, as on a town map). A door between
 two things that do not touch is a stair between rooms and a trodden path
-anywhere else. `houses()` fills a block with the buildings nobody goes into.
+anywhere else. `houses()` fills a block with the buildings nobody goes into. A `glade` is a
+clearing ringed with trees, and `woodland()` fills the rest of the sheet. A
+chapter's `gone()` says which ways are not there at present.
