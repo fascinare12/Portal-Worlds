@@ -8,6 +8,7 @@ import { createFox } from './world/creatures/fox';
 import { createJelly } from './world/creatures/jelly';
 import { createMammoth } from './world/creatures/mammoth';
 import { createPopBook } from './world/creatures/popbook';
+import { createLilies } from './world/creatures/lilies';
 import { createMeteors } from './world/creatures/meteor';
 import { createMobius } from './world/creatures/mobius';
 import { createPaper } from './world/creatures/paper';
@@ -67,6 +68,10 @@ if (mammoth) scene.add(mammoth.group);
 const bookIndex = pools.findIndex((p) => p.world === 'popup');
 const popBook = bookIndex >= 0 ? createPopBook(pools[bookIndex], () => poolsView.stir(bookIndex)) : null;
 if (popBook) scene.add(popBook.group);
+
+const gardenPool = pools.find((p) => p.world === 'atelier');
+const lilies = gardenPool ? createLilies(gardenPool) : null;
+if (lilies) scene.add(lilies.group);
 
 const rig = new CameraRig(canvas, terrain.mesh);
 
@@ -218,6 +223,7 @@ renderer.setAnimationLoop(() => {
   meteors?.update(dt);
   mammoth?.update(dt);
   popBook?.update(dt);
+  lilies?.update(dt);
   folk.update(dt);
   terrain.update(time, poolsView.glow);
   atmosphere.update(time, rig.zoom, window.innerHeight);
