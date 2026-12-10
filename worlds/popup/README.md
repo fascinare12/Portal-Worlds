@@ -76,15 +76,32 @@ it passes with nothing edged in red, and that an empty page never passes.
 
 ## Printing
 
-`print.ts` draws every spread at its true size (26 cm by 19 cm): the pages,
-with stickers printed in place and a lettered grey patch wherever something
-is glued; then each piece flat, with cut lines, fold lines, glue tabs and the
-matching letters, and a sentence on how to put it in. It must be printed at
-100%.
+`print.ts` lays the book out to be printed on both sides of the paper
+(flipped on the short edge, at 100%), in three parts, each a whole number of
+sheets:
+
+1. **How to make it.**
+2. **The book**, as sheets that fold in half and nest inside one another.
+   Sheet 1 has the back and front covers outside, and the second and
+   second-last pages inside; sheet 2 has the third and third-last; and so on.
+   The two pages of a spread are therefore on different sheets, and meet at
+   the fold once the sheets are nested. Each page is one half of its spread's
+   drawing at true size (13 cm by 19 cm), with stickers printed in place and a
+   lettered grey patch wherever something is glued. If the pages do not fill
+   the sheets, the spare ones go at the end. The front cover is a real page
+   of the book.
+3. **The pieces**, packed onto sheets in rows, each sheet with a blank back,
+   so that cutting one out spoils nothing. A piece's name carries its
+   spread's number (`2B`), and its tabs match the patches (`2B1`, `2B2`).
+
+Every side of every sheet is one fixed-size block, so that fronts and backs
+can be counted; a test prints to a real PDF and checks one block per page.
 
 **The printed sheets have not been made up in paper by anyone yet.** The
 geometry is the same as on the screen, but tab sizes, the platform's middle
-leg and the wording of the instructions are a first attempt.
+leg, how well front and back line up on a given printer, and the wording of
+the instructions are a first attempt. Pop-ups glued across a fold made of
+two separate nested sheets are less firmly held than on a single sheet.
 
 ## The bookshelf and the covers
 
