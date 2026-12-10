@@ -117,9 +117,11 @@ if (!args.includes('--pages')) {
   for (const [id, what] of Object.entries(PAPERS)) jobs.push({ file: `${id}.jpg`, id, prompt: `a flat seamless pattern of ${what}, filling the whole picture edge to edge, seen straight on. ${STYLE}.`, shape: '1:1', cut: false });
 }
 if (!only.length || args.includes('--pages'))
-  for (const [story, pages] of Object.entries(PAGES)) pages.forEach((what, i) => jobs.push({ file: `page-${story}-${i + 1}.jpg`, id: `page-${story}-${i + 1}`, prompt: `${what}, seen from above at a slant like a stage floor, empty of people, animals and buildings, plenty of open ground in the middle. ${STYLE}. Very pale and soft, low contrast, so that things placed on top stand out.`, shape: '4:3', cut: false }));
+  for (const [story, pages] of Object.entries(PAGES)) pages.forEach((what, i) => jobs.push({ file: `page-${story}-${i + 1}.jpg`, id: `page-${story}-${i + 1}`, prompt: `bird's-eye view looking straight down at the ground: ${what}. Flat top-down map view, no horizon, no sky, no tree trunks, no people, no animals, no buildings, open empty ground in the middle. ${STYLE}. Very pale and soft, low contrast.`, shape: '4:3', cut: false }));
 
-const todo = jobs.filter((j) => (!only.length || only.includes(j.id)) && !existsSync(join(OUT, j.file)));
+// A picture counts as made whatever kind of file it was saved as.
+const have = (id) => ['png', 'webp', 'jpg'].some((ext) => existsSync(join(OUT, `${id}.${ext}`)));
+const todo = jobs.filter((j) => (!only.length || only.includes(j.id)) && !have(j.id));
 if (args.includes('--list')) {
   for (const j of todo) console.log(`${j.file}\n    ${j.prompt}`);
   console.log(`${todo.length} to make.`);

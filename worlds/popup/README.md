@@ -121,19 +121,33 @@ putting a file in `pictures/` (see the README there). The book loads whatever
 is there and keeps the drawing for the rest. Painted backgrounds are printed
 on the page sheets.
 
-**None have been made yet.** To make them:
+**What has been made** (December 2026): all 49 pictures and all 8 papers, and
+one page background as a sample (the first spread of The Three Little Pigs).
+The other 39 page backgrounds have not been made.
+
+They were made with Replicate: `black-forest-labs/flux-schnell` painted each
+one from the prompts in `scripts/illustrate.mjs` (seed 7), and
+`851-labs/background-remover` cut each picture out. Each was then trimmed to
+its own edge and shrunk to 512 pixels (pictures as WebP, papers as JPEG); the
+page background was made paler, so that what stands on it shows. Every one
+was looked at before it went in.
+
+Known oddities, left as they are: the sun has a face and legs; the bush is
+more of a small tree; the boat has someone in it; the pheasant looks like a
+green cockerel.
+
+To make more, or to redo one:
 
 1. The Replicate token has to be in the session's environment as
-   `REPLICATE_API_TOKEN`. It must never be committed or pasted into a chat.
-2. `node scripts/illustrate.mjs --list` shows the 97 pictures it would make
-   and the prompt for each, and makes nothing.
-3. Check the two model names at the top of the script against replicate.com:
-   it was written without a token to try them with.
-4. Try a few first (`node scripts/illustrate.mjs pig wolf tree`), look at
-   them in the book, and adjust the style line in the script before making
-   the rest. Then `node scripts/illustrate.mjs`.
-5. Look at every picture before committing. Delete and re-run any that is
-   wrong; a file that exists is left alone.
+   `REPLICATE_API_TOKEN` (or a Replicate connector has to be attached). It
+   must never be committed or pasted into a chat.
+2. `node scripts/illustrate.mjs --list` shows what is still to make and the
+   prompt for each, and makes nothing. A file that exists is left alone, so
+   delete a picture to redo it.
+3. A page background's prompt should describe the *ground seen from straight
+   above*. An ordinary view, with a horizon and trees, looks wrong lying flat
+   under things that stand up.
+4. Look at every picture before committing.
 
 The fold checks still treat each picture as its whole square, and the
 stories still name pictures by the same ids, so nothing else changes.
