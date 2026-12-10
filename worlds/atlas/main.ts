@@ -291,8 +291,8 @@ function draw(): void {
         : `<div class="acts moves">${moves.map((m) => `<button data-go="${m}">Go to ${placeName(m)}</button>`).join('')}
            ${here.hide ? `<button data-do="hide">Hide ${here.hide}</button>` : ''}<button data-do="wait">Wait, and watch the map</button></div>`
     }
-    <details${s.know.length <= 3 ? ' open' : ''}><summary>What you know (${s.know.length})</summary><ul>${s.know.map((k) => `<li>${esc(KNOW[k])}</li>`).join('') || '<li class="quiet">Nothing yet.</li>'}</ul></details>
-    <details open><summary>What you carry (${s.carry.length})</summary><ul>${s.carry.map((c) => `<li><button class="thing" data-read="${c}">${esc(CARRY[c])}</button></li>`).join('')}</ul></details>
+    <details${s.know.length <= 3 ? ' open' : ''}><summary>Knowledge (${s.know.length})</summary><ul>${s.know.map((k) => `<li>${esc(KNOW[k])}</li>`).join('') || '<li class="quiet">Nothing yet.</li>'}</ul></details>
+    <details open><summary>Pouch (${s.carry.length})</summary><ul>${s.carry.map((c) => `<li><button class="thing" data-read="${c}">${esc(CARRY[c])}</button></li>`).join('')}</ul></details>
     <p class="quiet">Touch a room edged in red to go there. Every step you take, everyone else takes one too. People pace about the room they are in, but nobody changes rooms until you take a step.</p>
     <div class="row"><button data-do="again" class="small">Begin the night again</button></div></div>`;
 }
@@ -317,7 +317,7 @@ function go(to: string): void {
 const reader = el('reader');
 function show(id: string): void {
   const r = read(id, s);
-  reader.innerHTML = `<div class="leaf card" role="dialog" aria-modal="true" aria-label="${esc(r.title)}"><p class="kicker">You are carrying</p><h2>${esc(r.title)}</h2>${r.text.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="row"><button class="go" data-shut>Put it away</button></div></div>`;
+  reader.innerHTML = `<div class="leaf card" role="dialog" aria-modal="true" aria-label="${esc(r.title)}"><p class="kicker">From your pouch</p><h2>${esc(r.title)}</h2>${r.text.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="row"><button class="go" data-shut>Put it away</button></div></div>`;
   reader.hidden = false;
   reader.querySelector<HTMLElement>('button')!.focus();
 }
