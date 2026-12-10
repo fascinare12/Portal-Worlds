@@ -9,11 +9,13 @@
 export interface Place {
   id: string;
   name: string;
-  /** Where it is drawn on the sheet, which is 1000 wide and 760 tall. */
+  /** Where it is drawn on the sheet, which is 1400 wide and 1064 tall. */
   x: number;
   y: number;
   w: number;
   h: number;
+  /** A tower: drawn round. */
+  round?: boolean;
   /** Where a person can hide here, if anywhere. */
   hide?: string;
 }
@@ -51,23 +53,37 @@ export interface Act {
   go(s: State): string;
 }
 
-// The Hall is drawn as three plans on one sheet: the upper floor at the top, with the leads along its north
-// side; the principal floor in the middle, with the courtyard to the south; and the cellars at the bottom right.
-// Rooms on one floor share their walls. A stair joins a room to the one drawn directly above or below it.
+// The Hall is an old castle, and is drawn as three plans on one sheet. Across the top, the upper floor, with the
+// leads along its north side. Below it the ground floor: four ranges round a courtyard inside a curtain wall, a
+// tower near each corner, the gatehouse to the south. To the east, towards the river, the cellars.
+// Rooms on one floor share their walls. A stair joins a room to one drawn straight above it or beside it on another plan.
 export const PLACES: Place[] = [
-  { id: 'leads', name: 'The Leads', x: 60, y: 28, w: 700, h: 46, hide: 'behind a chimney stack' },
-  { id: 'garret', name: "Apprentices' Garret", x: 60, y: 74, w: 190, h: 126, hide: 'under the eaves, where the roof comes down to the floor' },
-  { id: 'landing', name: 'The Landing', x: 250, y: 74, w: 130, h: 126 },
-  { id: 'drafting', name: 'The Drafting Hall', x: 380, y: 74, w: 180, h: 126, hide: 'between two plan chests' },
-  { id: 'study', name: "Maren's Study", x: 60, y: 250, w: 190, h: 150, hide: 'under the desk, with the chair pulled in' },
-  { id: 'gallery', name: 'The Long Gallery', x: 250, y: 250, w: 310, h: 80, hide: 'behind the curtain of a window seat' },
-  { id: 'atlas', name: 'The Atlas Room', x: 560, y: 250, w: 200, h: 150, hide: 'under the great plan table' },
-  { id: 'warden', name: "The Warden's Office", x: 60, y: 400, w: 190, h: 160 },
-  { id: 'hall', name: 'The Great Hall', x: 250, y: 330, w: 310, h: 230 },
-  { id: 'kitchens', name: 'The Kitchens', x: 560, y: 400, w: 200, h: 160, hide: 'in the pantry, among the hanging hams' },
-  { id: 'courtyard', name: 'The Courtyard', x: 250, y: 560, w: 310, h: 140, hide: 'in the well-house' },
-  { id: 'cellars', name: 'The Cellars', x: 600, y: 612, w: 190, h: 110, hide: 'behind the great tuns' },
-  { id: 'rivergate', name: 'The River Gate', x: 790, y: 632, w: 110, h: 70 },
+  { id: 'leads', name: 'The Leads', x: 120, y: 34, w: 900, h: 46, hide: 'behind a chimney stack' },
+  { id: 'garret', name: "Apprentices' Garret", x: 120, y: 80, w: 180, h: 150, hide: 'under the eaves, where the roof comes down to the floor' },
+  { id: 'landing', name: 'The Landing', x: 300, y: 80, w: 140, h: 150 },
+  { id: 'drafting', name: 'The Drafting Hall', x: 440, y: 80, w: 190, h: 150, hide: 'between two plan chests' },
+  { id: 'instruments', name: 'Instrument Room', x: 630, y: 80, w: 130, h: 150, hide: 'behind the case of the great theodolite' },
+  { id: 'study', name: "Maren's Study", x: 120, y: 300, w: 180, h: 150, hide: 'under the desk, with the chair pulled in' },
+  { id: 'gallery', name: 'The Long Gallery', x: 300, y: 300, w: 460, h: 70, hide: 'behind the curtain of a window seat' },
+  { id: 'hall', name: 'The Great Hall', x: 300, y: 370, w: 460, h: 170 },
+  { id: 'atlas', name: 'The Atlas Room', x: 760, y: 300, w: 260, h: 150, hide: 'under the great plan table' },
+  { id: 'warden', name: "The Warden's Office", x: 120, y: 450, w: 180, h: 150 },
+  { id: 'chapel', name: 'The Chapel', x: 120, y: 600, w: 180, h: 130, hide: 'in the end pew, flat on the boards' },
+  { id: 'guardroom', name: 'The Old Guardroom', x: 120, y: 730, w: 180, h: 130, hide: 'among the ranging poles' },
+  { id: 'kitchens', name: 'The Kitchens', x: 760, y: 450, w: 260, h: 170, hide: 'in the pantry, among the hanging hams' },
+  { id: 'buttery', name: 'The Buttery', x: 760, y: 620, w: 260, h: 110, hide: 'behind the cider barrels' },
+  { id: 'stables', name: 'The Stables', x: 760, y: 730, w: 260, h: 130, hide: 'in the empty stall, under the straw' },
+  { id: 'courtyard', name: 'The Courtyard', x: 300, y: 540, w: 460, h: 220, hide: 'in the well-house' },
+  { id: 'lodge', name: "Porter's Lodge", x: 300, y: 760, w: 150, h: 100, hide: 'behind the door, which opens inwards' },
+  { id: 'gatehouse', name: 'The Gatehouse', x: 450, y: 760, w: 160, h: 100 },
+  { id: 'smithy', name: 'The Smithy', x: 610, y: 760, w: 150, h: 100, hide: 'behind the cold forge' },
+  { id: 'belltower', name: 'The Bell Tower', x: 50, y: 320, w: 70, h: 70, round: true },
+  { id: 'startower', name: 'The Star Tower', x: 1020, y: 310, w: 70, h: 70, round: true },
+  { id: 'oldtower', name: 'The Old Tower', x: 50, y: 770, w: 70, h: 70, round: true },
+  { id: 'dovecote', name: 'The Dovecote', x: 1020, y: 770, w: 70, h: 70, round: true },
+  { id: 'cellars', name: 'The Cellars', x: 1080, y: 450, w: 170, h: 150, hide: 'behind the great tuns' },
+  { id: 'lockup', name: 'The Lock-up', x: 1080, y: 600, w: 170, h: 100 },
+  { id: 'rivergate', name: 'River Gate', x: 1250, y: 490, w: 90, h: 70 },
 ];
 
 export const DOORS: Door[] = [
@@ -82,10 +98,25 @@ export const DOORS: Door[] = [
   { a: 'hall', b: 'courtyard' },
   { a: 'kitchens', b: 'cellars' },
   { a: 'cellars', b: 'rivergate' },
+  { a: 'drafting', b: 'instruments' },
+  { a: 'study', b: 'belltower' },
+  { a: 'atlas', b: 'startower' },
+  { a: 'courtyard', b: 'chapel' },
+  { a: 'courtyard', b: 'buttery' },
+  { a: 'kitchens', b: 'buttery' },
+  { a: 'courtyard', b: 'lodge' },
+  { a: 'courtyard', b: 'gatehouse' },
+  { a: 'courtyard', b: 'smithy' },
+  { a: 'lodge', b: 'gatehouse' },
+  { a: 'lodge', b: 'guardroom' },
+  { a: 'guardroom', b: 'oldtower' },
+  { a: 'smithy', b: 'stables' },
+  { a: 'stables', b: 'dovecote' },
+  { a: 'cellars', b: 'lockup' },
   { a: 'garret', b: 'leads', secret: 'window' },
   { a: 'leads', b: 'atlas', secret: 'skylight' },
   { a: 'study', b: 'warden', secret: 'press' },
-  { a: 'drafting', b: 'cellars', secret: 'shaft', path: [[552, 200], [552, 236], [563, 250], [563, 560], [612, 588], [612, 612]] },
+  { a: 'drafting', b: 'cellars', secret: 'shaft', path: [[620, 230], [620, 268], [757, 300], [757, 450], [1020, 453], [1080, 470]] },
 ];
 
 /** What can be known, as it is written in the margin of the map. */
@@ -133,8 +164,8 @@ export interface Roamer {
   id: string;
   /** What the map writes beside them. Null for the ones too small to be worth a name. */
   name: string | null;
-  kind: 'stick' | 'bare' | 'cat' | 'hound' | 'mouse' | 'bird' | 'duck';
-  mood: 'potter' | 'prowl' | 'scurry' | 'hop';
+  kind: 'stick' | 'bare' | 'cat' | 'hound' | 'hoof' | 'mouse' | 'bird' | 'duck';
+  mood: 'potter' | 'shuffle' | 'prowl' | 'scurry' | 'hop';
   /** The rooms they go between, and how many ticks they stay in each. Each room is next door to the one before. */
   round: string[];
   hold: number;
@@ -152,6 +183,11 @@ export const ROAMERS: Roamer[] = [
   { id: 'mouse4', name: null, kind: 'mouse', mood: 'scurry', round: ['drafting'], hold: 1 },
   { id: 'bird1', name: null, kind: 'bird', mood: 'hop', round: ['leads'], hold: 1 },
   { id: 'bird2', name: null, kind: 'bird', mood: 'hop', round: ['leads'], hold: 1 },
+  { id: 'burr', name: 'Burr', kind: 'hoof', mood: 'shuffle', round: ['stables'], hold: 1, note: 'Burr, the survey pony, blows down a long nose at you and goes back to the hay.' },
+  { id: 'mouse5', name: null, kind: 'mouse', mood: 'scurry', round: ['buttery'], hold: 1 },
+  { id: 'mouse6', name: null, kind: 'mouse', mood: 'scurry', round: ['chapel', 'courtyard'], hold: 7 },
+  { id: 'bird3', name: null, kind: 'bird', mood: 'hop', round: ['dovecote'], hold: 1 },
+  { id: 'bird4', name: null, kind: 'bird', mood: 'hop', round: ['dovecote'], hold: 1 },
   { id: 'duck', name: null, kind: 'duck', mood: 'hop', round: ['rivergate'], hold: 1 },
 ];
 export const roams = (r: Roamer, tick: number): string => r.round[Math.floor(tick / r.hold) % r.round.length];
@@ -236,6 +272,32 @@ export function look(s: State): string {
       return 'The cellars. Tuns of ale, racks of last year\'s apples, and a breath of river from the far end, where a passage runs down to a small iron gate.';
     case 'rivergate':
       return 'The river gate. Black water going by a yard beyond the bars, and a skiff knocking against the steps. A chain is wound through the gate and over a hook.';
+    case 'instruments':
+      return 'The Instrument Room. Brass in glass cases, every piece asleep on green baize: theodolites, levels, a circumferentor as big as a cartwheel. It smells of oil and cold metal.';
+    case 'belltower':
+      return 'The Bell Tower. A stone stair winds up round a clock with no face, only a train of wheels and six bells of six sizes. This is what tells the Hall the hour. It ticks like something thinking.';
+    case 'startower':
+      return 'The Star Tower, where the Hall fixes its latitude. The roof is a shutter, open to the sky, and a long brass glass on a pivot points out through it, westward, over the sea.';
+    case 'chapel':
+      return 'The chapel, older than the Hall. The walls are set with small stone tablets, one for each chartmaker who has died in the work, and a lamp that is never let go out.';
+    case 'guardroom':
+      return 'The old guardroom. Nobody has guarded anything from here in a hundred years. It is where the ranging poles live now, a thicket of red and white, and the flags for the long sights.';
+    case 'oldtower':
+      return 'The Old Tower, which is the oldest part of the Hall and the coldest. Arrow slits. A floor of bare rock. Somebody keeps a chair here, and a blanket, and has done for years.';
+    case 'buttery':
+      return 'The buttery. Cider in the barrel, cheeses on the slate, and a hatch through to the kitchens that Hesper can see through from where she stands.';
+    case 'stables':
+      return 'The stables, warm with breath. Nine stalls, eight of them empty with the survey away. Harness on pegs, and pack-saddles made to carry a plane table.';
+    case 'dovecote':
+      return 'The dovecote. A round wall of nesting holes, floor to roof, and the soft noise of a great many birds asleep. This is how word comes to the Hall, and goes out of it.';
+    case 'lodge':
+      return "The porter's lodge. Bram's other chair, Bram's kettle, a slate with the names of everyone gone out on survey and the day they are due back. Maren's name is not on it.";
+    case 'gatehouse':
+      return 'The gatehouse. The passage runs out under the wall to the drawbridge, and the portcullis is down across it, as it is every night. Through the bars: the moat, the road, the dark.';
+    case 'smithy':
+      return 'The smithy. The forge is banked and grey. On the bench, a row of new surveying chains, every link the same, waiting to be tested against the standard.';
+    case 'lockup':
+      return 'The lock-up. One cell, one bench, a door of iron bars standing open. It has not held anyone in your time. There is a ring of keys on a nail, and none of them fits anything you know of.';
     case 'leads':
       return 'The leads: the flat walk behind the parapet, the whole length of the roof. The river is a long way down on one side. On the other, the skylights of the rooms below, like lit and unlit windows in a street.';
     default:
@@ -338,6 +400,42 @@ export function acts(s: State): Act[] {
           return 'Half a loaf and a heel of cheese. Hesper will know exactly who took it, and will say nothing.';
         });
       }
+      break;
+    case 'belltower':
+      add(!f.clock, 'Watch the clock work', (st) => {
+        st.flags.clock = 1;
+        return 'A weight the size of a churn creeps down its chain. A wheel with six pegs in it turns too slowly to see. When the next peg comes round, a hammer will lift, and the Hall will have one bell less until morning. You count the pegs that are left.';
+      });
+      break;
+    case 'startower':
+      add(!f.glass, 'Look through the great glass', (st) => {
+        st.flags.glass = 1;
+        return 'It is already pointed at something. You put your eye to it. Black sea, a long way out, and on it one small steady light, where every chart you have ever copied shows nothing at all.';
+      });
+      break;
+    case 'chapel':
+      add(!f.tablets, 'Read the tablets', (st) => {
+        st.flags.tablets = 1;
+        return 'Names, and what each was drawing when they died: the Northern Fens, the Salt Road, the Reach. Low down in a corner one tablet has been chiselled flat, lately. The stone dust is still on the floor beneath it.';
+      });
+      break;
+    case 'oldtower':
+      add(!f.chair, 'Look at the chair', (st) => {
+        st.flags.chair = 1;
+        return 'The blanket is folded. The seat is worn. Nobody is sitting in it, and you look at the map to be sure of that, and the map is not sure at all.';
+      });
+      break;
+    case 'gatehouse':
+      add(!f.windlass, 'Try the portcullis windlass', (st) => {
+        st.flags.windlass = 1;
+        return 'It is chained and the chain is locked, and when you lean on the handle the whole iron grid groans once, like a ship. You let go very carefully. Not this way.';
+      });
+      break;
+    case 'dovecote':
+      add(!f.doves, 'Look at the message slate', (st) => {
+        st.flags.doves = 1;
+        return 'Birds out, birds in, and where to. Yesterday, in the Warden\'s hand: one bird to Low Harrow, at dusk. That is after Maren left. Somebody there has been told to expect her.';
+      });
       break;
     case 'courtyard':
       add(!has(s, 'river'), 'Look at what the map is showing', (st) => {

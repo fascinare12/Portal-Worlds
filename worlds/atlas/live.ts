@@ -16,7 +16,7 @@ import { place, walk } from './draw';
  */
 
 const NS = 'http://www.w3.org/2000/svg';
-export type Kind = 'boot' | 'big' | 'stick' | 'bare' | 'cat' | 'hound' | 'mouse' | 'bird' | 'duck';
+export type Kind = 'boot' | 'big' | 'stick' | 'bare' | 'cat' | 'hound' | 'hoof' | 'mouse' | 'bird' | 'duck';
 export type Mood = 'still' | 'pace' | 'potter' | 'shuffle' | 'prowl' | 'scurry' | 'hop';
 
 export interface Part {
@@ -31,6 +31,8 @@ export interface Part {
   colour: string;
   you?: boolean;
   faded?: boolean;
+  /** How briskly they go about, against the usual for their kind: 1 if not given. */
+  pace?: number;
   /** A word written under the name: hidden, asleep. */
   tag?: string;
 }
@@ -61,6 +63,7 @@ const GAIT: Record<Kind, Gait> = {
   },
   cat: { stride: 7, gauge: 2, speed: 22, feet: 4, shape: () => paw(0.8) },
   hound: { stride: 12, gauge: 4.2, speed: 16, feet: 4, shape: () => paw(1.5) },
+  hoof: { stride: 14, gauge: 4.2, speed: 9, feet: 4, shape: () => '<path d="M-3-2.7Q4.2-3.8 4.2 0Q4.2 3.8-3 2.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' },
   mouse: { stride: 4, gauge: 1.5, speed: 80, feet: 4, shape: () => '<circle cx="0" cy="0" r="0.95"/><circle cx="1.7" cy="0" r="0.5"/>' },
   bird: { stride: 6, gauge: 2.4, speed: 30, feet: 2, shape: () => '<path d="M-2.6 0H4.2M0 0L3.6-3M0 0L3.6 3" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/>' },
   duck: { stride: 7, gauge: 3, speed: 10, feet: 2, shape: () => '<path d="M-1.5 0L5-3.8Q6.6 0 5 3.8Z" fill-opacity="0.45" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/>' },
@@ -224,7 +227,7 @@ function next(a: Actor): void {
       to = within(z);
   }
   a.route = [to];
-  a.speed = GAIT[a.part.kind].speed;
+  a.speed = GAIT[a.part.kind].speed * (a.part.pace ?? 1);
 }
 
 function tick(now: number): void {
@@ -256,7 +259,7 @@ function tick(now: number): void {
         lay(a);
         a.since = 0;
         a.trail = null;
-        a.wait = pause(a.part.mood);
+        a.wait = pause(a.part.mood) / (a.part.pace ?? 1);
       }
       const short = place(a.room).h < 60;
       a.lab.setAttribute('transform', short ? `translate(${(a.x + a.wide / 2 + 13).toFixed(1)} ${(a.y - 21).toFixed(1)})` : `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`);

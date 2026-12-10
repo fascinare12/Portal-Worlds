@@ -1,5 +1,5 @@
 import './atlas.css';
-import { folded, place as placed, render } from './draw';
+import { W, folded, place as placed, render } from './draw';
 import type { View } from './draw';
 import { clear, stage, where } from './live';
 import type { Kind, Mood, Part } from './live';
@@ -184,7 +184,9 @@ function drawMap(moves: string[]): void {
     const dozing = w.id === 'bram' && asleep(s.tick);
     const mood: Mood = w.id === 'warden' ? (at === 'warden' ? 'shuffle' : 'pace') : w.id === 'bram' ? (dozing ? 'still' : 'pace') : w.id === 'tobin' ? 'shuffle' : 'potter';
     const kind: Kind = w.id === 'bram' ? 'big' : 'boot';
-    cast.push({ id: w.id, name: w.name, kind, mood, at, show: inked(at), colour: w.name ? '#3b2a1a' : '#6a6055', tag: dozing ? 'asleep' : '' });
+    // The Warden does not hurry. Nobody in the Hall does, at night, but he least of all.
+    const pace = w.id === 'warden' ? 0.3 : w.id === 'nameless' ? 0.4 : 0.6;
+    cast.push({ id: w.id, name: w.name, kind, mood, at, show: inked(at), colour: w.name ? '#3b2a1a' : '#6a6055', pace, tag: dozing ? 'asleep' : '' });
   }
   for (const r of ROAMERS) {
     const at = roams(r, s.tick);
@@ -196,22 +198,22 @@ function drawMap(moves: string[]): void {
 
 // ---- How large the sheet is, and where it is looked at ----
 
-const ZOOMS = [1, 1.5, 2, 2.75, 3.5];
+const ZOOMS = [1, 1.5, 2, 2.75, 3.5, 5];
 const narrow = window.matchMedia('(max-aspect-ratio: 1/1)');
-let zoom = ZOOMS.includes(kept.zoom ?? 0) ? kept.zoom! : narrow.matches ? 2 : 1;
+let zoom = ZOOMS.includes(kept.zoom ?? 0) ? kept.zoom! : narrow.matches ? 3.5 : 1.5;
 let isFolded = true;
 /** Sizes the sheet: at its smallest the whole of it is in view, and each size up is that much larger, to be moved about. */
 function fit(): void {
   const w = scroll.clientWidth - 24;
   const h = scroll.clientHeight - 24;
-  const whole = Math.max(220, Math.min(w, (h * 1000) / 760));
-  sheet.style.width = `${Math.round(whole * (isFolded ? Math.max(1, Math.min(zoom, 1.5)) : zoom))}px`;
+  const whole = Math.max(220, Math.min(w, (h * 1400) / 1064));
+  sheet.style.width = `${Math.round(whole * (isFolded ? 1 : zoom))}px`;
 }
 /** Brings the room the reader is in to the middle of what can be seen. */
 function centre(smooth: boolean): void {
   const p = placed(s.at);
-  const k = sheet.offsetWidth / 1000;
-  const [x, y] = isFolded ? [500, 380] : [p.x + p.w / 2, p.y + p.h / 2];
+  const k = sheet.offsetWidth / W;
+  const [x, y] = isFolded ? [700, 532] : [p.x + p.w / 2, p.y + p.h / 2];
   scroll.scrollTo({ left: sheet.offsetLeft + x * k - scroll.clientWidth / 2, top: sheet.offsetTop + y * k - scroll.clientHeight / 2, behavior: smooth ? 'smooth' : 'auto' });
 }
 function resize(by: number): void {
