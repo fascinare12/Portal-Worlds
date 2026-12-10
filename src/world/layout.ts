@@ -72,6 +72,12 @@ function makePools(): Pool[] {
       p.color = 0x2fa39a;
       p.world = 'popup';
     }
+    if (i === 1) {
+      // The eleventh doorway, the brown of old ink: a map that shows who walks, and a story told across it.
+      p.open = true;
+      p.color = 0x7a5236;
+      p.world = 'atlas';
+    }
     if (i === 13) {
       // The tenth doorway, the blue-violet the Impressionists put in their shadows: a photograph turned into a painting.
       p.open = true;

@@ -19,6 +19,7 @@ export default defineConfig({
         cave: resolve(__dirname, 'worlds/cave/index.html'),
         popup: resolve(__dirname, 'worlds/popup/index.html'),
         atelier: resolve(__dirname, 'worlds/atelier/index.html'),
+        atlas: resolve(__dirname, 'worlds/atlas/index.html'),
         cosmos: resolve(__dirname, 'worlds/cosmos/index.html'),
         cosmosBudget: resolve(__dirname, 'worlds/cosmos/budget.html'),
         cosmosTwins: resolve(__dirname, 'worlds/cosmos/twins.html'),
