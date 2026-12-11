@@ -88,6 +88,7 @@ const DEFS = `<defs>
   <pattern id="sand" width="26" height="20" patternUnits="userSpaceOnUse"><path d="M3 4h.1M14 9h.1M22 3h.1M8 15h.1M19 17h.1" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" opacity="0.3"/></pattern>
   <pattern id="grass" width="24" height="18" patternUnits="userSpaceOnUse"><path d="M4 8l1-4M6 8l1-3M16 15l1-4M18 15l1-3" fill="none" stroke="#4d5a2c" stroke-width="0.8" opacity="0.45"/></pattern>
   <pattern id="roof" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="5" height="5" fill="#dcc592"/><line x1="0" y1="0" x2="5" y2="0" stroke="${INK}" stroke-width="0.9" opacity="0.35"/></pattern>
+  <pattern id="rubble" width="46" height="38" patternUnits="userSpaceOnUse"><path d="M6 9l4-2l3 3l-4 2zM30 6l3 1l-1 3zM20 24l5-1l1 4l-5 1zM38 30l3-2l2 3zM9 31l2 1" fill="none" stroke="${INK}" stroke-width="0.7" opacity="0.3"/></pattern>
   <pattern id="canvas" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#efe2bf"/><rect width="7" height="16" fill="#e3cf9f"/></pattern>
 </defs>`;
 
@@ -98,7 +99,37 @@ function parchment(): string {
   const full = `width="${W}" height="${H}"`;
   return `<rect ${full} fill="#e8d6a9"/><rect ${full} filter="url(#stain)"/><rect ${full} filter="url(#grain)"/><rect ${full} fill="url(#edge)"/>
     <path d="M${W / 3} 0V${H}M${(W * 2) / 3} 0V${H}M0 ${H / 2}H${W}" stroke="#6b4a22" stroke-width="1.6" opacity="0.2"/><path d="M${W / 3 + 2} 0V${H}M${(W * 2) / 3 + 2} 0V${H}M0 ${H / 2 + 2}H${W}" stroke="#fff6dc" stroke-width="1.2" opacity="0.34"/>
-    <g filter="url(#hand)"><rect x="16" y="14" width="${W - 32}" height="${H - 28}" fill="none" stroke="${INK}" stroke-width="2.6"/><rect x="23" y="21" width="${W - 46}" height="${H - 42}" fill="none" stroke="${INK}" stroke-width="0.8"/></g>`;
+    ${neatline()}`;
+}
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+/**
+ * The border a surveyor puts round a finished sheet: a faint grid to take
+ * references from, a neat line, a band of alternate black and white bars to
+ * measure by, the letters and figures of the squares, and the number of the
+ * sheet in the series.
+ */
+function neatline(): string {
+  const [o, i] = [12, 24];
+  const step = 100;
+  let grid = '';
+  let bars = '';
+  let refs = '';
+  for (let x = step, n = 0; x < W - 40; x += step, n++) {
+    grid += `M${x} ${i}V${H - i}`;
+    if (n % 2 === 0) bars += `M${x} ${o + 3}h${Math.min(step, W - i - x)}v${i - o - 6}h${-Math.min(step, W - i - x)}zM${x} ${H - i + 3}h${Math.min(step, W - i - x)}v${i - o - 6}h${-Math.min(step, W - i - x)}z`;
+    if (n % 2 === 1 && x + step < W - 40) refs += `<text x="${x + step / 2}" y="${i + 13}" text-anchor="middle">${String.fromCharCode(65 + ((n - 1) / 2) % 26)}</text>`;
+  }
+  for (let y = step, n = 0; y < H - 40; y += step, n++) {
+    grid += `M${i} ${y}H${W - i}`;
+    if (n % 2 === 0) bars += `M${o + 3} ${y}v${Math.min(step, H - i - y)}h${i - o - 6}v${-Math.min(step, H - i - y)}zM${W - i + 3} ${y}v${Math.min(step, H - i - y)}h${i - o - 6}v${-Math.min(step, H - i - y)}z`;
+    if (n % 2 === 1 && y + step < H - 40) refs += `<text x="${i + 8}" y="${y + step / 2 + 4}">${(n + 1) / 2}</text>`;
+  }
+  return `<path d="${grid}" stroke="${INK}" stroke-width="0.5" opacity="0.09" fill="none"/>
+    <g filter="url(#hand)"><rect x="${o}" y="${o}" width="${W - o * 2}" height="${H - o * 2}" fill="none" stroke="${INK}" stroke-width="2.4"/><rect x="${i}" y="${i}" width="${W - i * 2}" height="${H - i * 2}" fill="none" stroke="${INK}" stroke-width="1"/><path d="${bars}" fill="${INK}" opacity="0.78"/>
+      <path d="M${o} ${o}L${i} ${i}M${W - o} ${o}L${W - i} ${i}M${o} ${H - o}L${i} ${H - i}M${W - o} ${H - o}L${W - i} ${H - i}" stroke="${INK}" stroke-width="1"/></g>
+    <g fill="${INK}" font-size="10" font-style="italic" opacity="0.45">${refs}</g>
+    <g fill="${INK}" font-size="11.5" font-style="italic" opacity="0.62"><text x="${W - i - 12}" y="${H - i - 10}" text-anchor="end">Sheet ${ROMAN[C.n - 1] ?? C.n} of X</text><text x="${i + 26}" y="${H - i - 10}">M. delin. &#183; drawn only where it has been carried</text></g>`;
 }
 
 // ---- Things a chapter's sheet is ornamented with ----
@@ -117,7 +148,7 @@ export function rose(cx: number, cy: number, r: number): string {
 }
 /** The title block: a ruled panel with the name of the place, a line under it, and a scale of paces. */
 export function plate(x: number, y: number, title: string, under: string): string {
-  return `<g filter="url(#hand)" transform="translate(${x} ${y})"><path d="M0 0h290v112h-290z" fill="#e2cd9a" stroke="${INK}" stroke-width="1.4"/><path d="M6 6h278v100h-278z" fill="none" stroke="${INK}" stroke-width="0.6"/><path d="M80 92h130M80 88v8M112.500 88v8M145 88v8M177.500 88v8M210 88v8" stroke="${INK}" stroke-width="1" fill="none"/></g>
+  return `<g filter="url(#hand)" transform="translate(${x} ${y})"><path d="M0 0h290v112h-290z" fill="#e2cd9a" stroke="${INK}" stroke-width="1.4"/><path d="M6 6h278v100h-278z" fill="none" stroke="${INK}" stroke-width="0.6"/><path d="M80 89h130v6h-130zM112.500 89v6M145 89v6M177.500 89v6" stroke="${INK}" stroke-width="0.9" fill="none"/><path d="M80 89h32.500v6h-32.500zM145 89h32.500v6h-32.500z" fill="${INK}"/></g>
     <g fill="${INK}"><text x="${x + 145}" y="${y + 36}" text-anchor="middle" font-size="23" letter-spacing="1.2">${title}</text><text x="${x + 145}" y="${y + 60}" text-anchor="middle" font-size="14" font-style="italic">${under}</text><text x="${x + 216}" y="${y + 96}" font-size="11" font-style="italic">paces</text></g>`;
 }
 /** Water: rows of small waves over a stretch of the sheet. */
@@ -229,6 +260,57 @@ function pitched(p: Place, fresh: string): string {
   for (const [x0, y0, x1, y1] of pegs) out += `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="${INK}" stroke-width="0.8"/><circle cx="${x1}" cy="${y1}" r="1.6" fill="${INK}"/>`;
   return `${out}<rect class="parapet${fresh}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="none" stroke="${INK}" stroke-width="2"/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="3" fill="none" stroke="${INK}" stroke-width="3.4" stroke-dasharray="0.1 8" stroke-linecap="round" opacity="0.7"/><circle cx="${ax}" cy="${ay}" r="2.6" fill="${INK}"/><circle cx="${bx}" cy="${by}" r="2.6" fill="${INK}"/>`;
 }
+/** The outline of a cave: nothing square about it, and never twice the same, but always the same for the same cave. */
+export function blob(p: Place): string {
+  let n = (p.x * 31 + p.y * 17 + p.w * 7 + p.h) | 1;
+  const rnd = () => ((n = (n * 16807) % 2147483647) % 1000) / 1000;
+  const [cx, cy, rx, ry] = [p.x + p.w / 2, p.y + p.h / 2, p.w / 2, p.h / 2];
+  const count = Math.max(14, Math.round((p.w + p.h) / 26));
+  const pts: number[][] = [];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2;
+    // A squarish round, pulled in and let out by turns.
+    const k = 0.84 + rnd() * 0.16 - (i % 5 === 2 ? 0.07 : 0);
+    const [c, sn] = [Math.cos(a), Math.sin(a)];
+    pts.push([cx + Math.sign(c) * Math.pow(Math.abs(c), 0.62) * rx * k, cy + Math.sign(sn) * Math.pow(Math.abs(sn), 0.62) * ry * k]);
+  }
+  const m = (a: number[], b: number[]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const start = m(pts[count - 1], pts[0]);
+  let d = `M${start[0].toFixed(1)} ${start[1].toFixed(1)}`;
+  for (let i = 0; i < count; i++) {
+    const e = m(pts[i], pts[(i + 1) % count]);
+    d += `Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`;
+  }
+  return `${d}Z`;
+}
+/** A cave as a miner's plan draws one: the rock hatched all round it, a hard edge, and a floor with the fall of it marked. */
+function cavern(p: Place, fresh: string): string {
+  const d = blob(p);
+  const floor = p.floor ? `<path d="${d}" fill="url(#${p.floor})"/>` : '';
+  return `<g class="parapet${fresh}"><path d="${d}" fill="none" stroke="${INK}" stroke-width="26" stroke-dasharray="1.2 5" opacity="0.4"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="15" stroke-dasharray="1.4 3.2" opacity="0.5"/>
+    <path d="${d}" fill="${FLOOR}"/><path d="${d}" fill="#7a5a34" opacity="0.1"/>${floor}<path d="${d}" fill="url(#rubble)"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="3"/></g>`;
+}
+/** A passage through rock from one cave to the next: it wanders, and where it goes down it is marked with the chevrons that mean a slope. */
+function tunnel(a: number[], b: number[], dim: number, intoA = 24, intoB = 24): string {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const len = Math.hypot(dx, dy) || 1;
+  const [ux, uy] = [dx / len, dy / len];
+  // Carried a little way into both caves, so that it breaks their walls.
+  const [s, e] = [[a[0] - ux * intoA, a[1] - uy * intoA], [b[0] + ux * intoB, b[1] + uy * intoB]];
+  const bend = ((Math.round(a[0] + a[1]) % 2 ? 1 : -1) * Math.min(18, len * 0.22));
+  const [mx, my] = [(s[0] + e[0]) / 2 - uy * bend, (s[1] + e[1]) / 2 + ux * bend];
+  const d = `M${s[0]} ${s[1]}Q${mx} ${my} ${e[0]} ${e[1]}`;
+  let marks = '';
+  const steps = Math.max(1, Math.floor(len / 16));
+  const sign = dy >= 0 ? 1 : -1;
+  for (let i = 0; i < steps; i++) {
+    const t = (i + 0.5) / steps;
+    const x = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * mx + t * t * b[0];
+    const y = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * my + t * t * b[1];
+    marks += `M${x - uy * 7 - ux * 4 * sign} ${y + ux * 7 - uy * 4 * sign}L${x + ux * 3 * sign} ${y + uy * 3 * sign}L${x + uy * 7 - ux * 4 * sign} ${y - ux * 7 - uy * 4 * sign}`;
+  }
+  return `<g opacity="${dim}" fill="none" stroke-linecap="butt"><path d="${d}" stroke="${INK}" stroke-width="40" stroke-dasharray="1.4 4" opacity="0.4" stroke-linecap="butt"/><path d="${d}" stroke="${INK}" stroke-width="30"/><path d="${d}" stroke="#e4d2a6" stroke-width="25"/><path d="${marks}" stroke="${INK}" stroke-width="1" opacity="0.6" stroke-linecap="round"/></g>`;
+}
 /** One tree, as an old map draws a wood: a round head and the shadow under it. */
 const tree = (x: number, y: number, r: number): string => `<path d="M${x - r * 0.9} ${y + r * 0.55}q${r * 0.9} ${r * 0.7} ${r * 1.9} 0" stroke="${INK}" stroke-width="1.6" opacity="0.28" fill="none"/><circle cx="${x}" cy="${y}" r="${r}" fill="#d3c08a" stroke="${INK}" stroke-width="0.9"/><path d="M${x - r * 0.5} ${y + r * 0.1}q${r * 0.3}-${r * 0.5} ${r * 0.6} 0M${x} ${y + r * 0.45}q${r * 0.3}-${r * 0.5} ${r * 0.6} 0" stroke="${INK}" stroke-width="0.6" fill="none"/>`;
 /** The edge of a clearing: the trees that stand round it. */
@@ -305,25 +387,29 @@ export function render(v: View): string {
     } else if (f) {
       if (C.sheet.outer) outer += C.sheet.outer(p);
       const fill = kind === 'tent' ? 'url(#canvas)' : kind === 'house' ? 'url(#roof)' : kind === 'street' ? 'rgba(238,223,184,0.55)' : FLOOR;
-      floors += `<g class="floor${fresh}">${shape} fill="${fill}"/>${p.floor ? `${shape} fill="url(#${p.floor})"/>` : ''}</g>`;
+      if (kind !== 'cave') floors += `<g class="floor${fresh}">${shape} fill="${fill}"/>${p.floor ? `${shape} fill="url(#${p.floor})"/>` : ''}</g>`;
       // Stone walls are thick, and hatched as a mason's plan hatches them. A yard has a kerb or a parapet, a street nothing, a tent its canvas.
-      if (kind === 'glade') walls += clearing(p);
+      if (kind === 'cave') walls += cavern(p, fresh);
+      else if (kind === 'glade') walls += clearing(p);
       else if (kind === 'house') walls += roofed(p, fresh);
       else if (kind === 'tent') walls += pitched(p, fresh);
       else if (kind === 'room') walls += `${shape} class="wall${fresh}" fill="none" stroke="url(#stone)" stroke-width="9" pathLength="1"/>`;
       else if (kind === 'yard') walls += `${shape} class="parapet${fresh}" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="14 5"/>`;
       else walls += `${shape} class="parapet${fresh}" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="1 7" opacity="0.5"/>`;
       if (kind !== 'house') inside += `<g class="things${fresh}" transform="translate(${p.x} ${p.y})" fill="none" stroke="${INK}" stroke-width="1" opacity="0.5">${C.sheet.furnish[p.id] ?? ''}</g>`;
-    } else walls += `${shape} fill="none" stroke="${INK}" stroke-width="${kind === 'street' ? 1.2 : 2}" stroke-dasharray="8 6" opacity="0.4"/>`;
+    } else if (kind === 'cave') walls += `<path d="${blob(p)}" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="8 6" opacity="0.4"/>`;
+    else walls += `${shape} fill="none" stroke="${INK}" stroke-width="${kind === 'street' ? 1.2 : 2}" stroke-dasharray="8 6" opacity="0.4"/>`;
     const small = p.h < 60;
     const tone = gone ? 0.45 : f ? 0.95 : 0.5;
     // A tower's name is written beside it, outside, since there is no room for it within.
     // A tower's name is written outside it; a great round room has space for its own.
     labels += p.round && p.w <= 150
       ? `<text x="${p.x < W / 2 ? p.x + p.w - 12 : p.x + 12}" y="${p.above ? p.y - 9 : p.y < 540 ? p.y + p.h + 17 : p.y - 9}" text-anchor="${p.x < W / 2 ? 'end' : 'start'}" font-size="12" font-style="italic" fill="${INK}" opacity="${tone}">${p.name}</text>`
-      : `<text x="${small ? p.x + 14 : cx}" y="${p.y + (small ? 17 : p.round ? 40 : 23)}" text-anchor="${small ? 'start' : 'middle'}" font-size="${p.w < 125 ? 12 : 14.5}" font-style="italic" letter-spacing="0.5" fill="${INK}" opacity="${tone}" ${gone ? 'text-decoration="line-through"' : ''}>${p.name}</text>`;
+      : `<text x="${small ? p.x + 14 : cx}" y="${p.y + (small ? 17 : p.round ? 40 : kind === 'cave' ? 46 : 23)}" text-anchor="${small ? 'start' : 'middle'}" font-size="${p.w < 125 ? 12 : 14.5}" font-style="italic" letter-spacing="0.5" fill="${INK}" opacity="${tone}" ${gone ? 'text-decoration="line-through"' : ''}>${p.name}</text>`;
     if (v.moves.includes(p.id))
-      labels += p.round
+      labels += kind === 'cave'
+        ? `<path class="go" data-go="${p.id}" d="${blob(p)}" transform="translate(${cx} ${cy}) scale(0.88) translate(${-cx} ${-cy})" fill="rgba(138,51,36,0.08)" stroke="${RED}" stroke-width="2.6" stroke-dasharray="6 5"/>`
+        : p.round
         ? `<circle class="go" data-go="${p.id}" cx="${cx}" cy="${cy}" r="${r - 6}" fill="rgba(138,51,36,0.08)" stroke="${RED}" stroke-width="2.4" stroke-dasharray="6 5"/>`
         : `<rect class="go" data-go="${p.id}" x="${p.x + 7}" y="${p.y + 7}" width="${p.w - 14}" height="${p.h - 14}" rx="3" fill="rgba(138,51,36,0.08)" stroke="${RED}" stroke-width="2.4" stroke-dasharray="6 5"/>`;
   }
@@ -349,7 +435,8 @@ export function render(v: View): string {
     const dim = firm(d.a) && firm(d.b) ? 1 : firm(d.a) || firm(d.b) ? 0.75 : 0.35;
     const [a, b] = line;
     const soft = [place(d.a), place(d.b)].some((p) => p.kind === 'tent' || p.kind === 'house' || p.kind === 'street' || p.kind === 'glade');
-    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1) ways += soft ? trodden(a, b, dim) : stair(a, b, dim);
+    const rock = [place(d.a), place(d.b)].some((p) => p.kind === 'cave');
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1) ways += rock ? tunnel(a, b, dim, place(d.a).kind === 'cave' ? 24 : 3, place(d.b).kind === 'cave' ? 24 : 3) : soft ? trodden(a, b, dim) : stair(a, b, dim);
     else if ([place(d.a), place(d.b)].some((p) => p.kind === 'house')) ways += doorstep(a[0], a[1], place(d.a).x + place(d.a).w === a[0] || place(d.a).x === a[0], dim);
     else ways += doorway(a[0], a[1], place(d.a).x + place(d.a).w === a[0] || place(d.a).x === a[0], dim);
   }

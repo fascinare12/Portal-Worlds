@@ -23,8 +23,8 @@ const PLACES: Place[] = [
   ...Array.from({ length: 10 }, (_, i) => landing(i + 1)),
   { id: 'saddle', name: 'The Saddle', x: 380, y: rowY(11), w: 300, h: 80, kind: 'yard', floor: 'grass' },
   { id: 'spring', name: 'The Drip', x: 290, y: rowY(1), w: 130, h: 80, kind: 'yard' },
-  { id: 'cell', name: "The Hermit's Cell", x: 280, y: rowY(3) - 5, w: 140, h: 90 },
-  { id: 'niche', name: 'The Keeping Niche', x: 640, y: rowY(5) - 5, w: 130, h: 90 },
+  { id: 'cell', name: "The Hermit's Cell", x: 230, y: rowY(3) - 15, w: 160, h: 110, kind: 'cave' },
+  { id: 'niche', name: 'The Keeping Niche', x: 670, y: rowY(5) - 15, w: 160, h: 110, kind: 'cave' },
   { id: 'ledge', name: 'The Gull Ledge', x: 250, y: rowY(7), w: 170, h: 80, kind: 'yard' },
 ];
 
@@ -36,7 +36,7 @@ const DOORS: Door[] = [
   { a: 'cell', b: 'l3' },
   { a: 'l5', b: 'niche' },
   { a: 'ledge', b: 'l7' },
-  { a: 'cell', b: 'ledge', secret: 'track', path: [[340, rowY(3) - 5], [340, rowY(7) + 80]] },
+  { a: 'cell', b: 'ledge', secret: 'track', path: [[320, rowY(3) - 10], [300, rowY(5)], [340, rowY(7) + 80]] },
 ];
 
 const KNOW: Record<string, string> = {
@@ -391,8 +391,8 @@ const FURNISH: Record<string, string> = {
   ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`l${i + 1}`, i % 2 ? seat : bare])),
   saddle: '<path d="M20 60q60-50 130-10t130-6" /><path d="M150 20v16m-7-8h14"/>',
   spring: '<circle cx="40" cy="44" r="9"/><circle cx="40" cy="44" r="4"/><path d="M40 12v18" stroke-dasharray="1 4"/>',
-  cell: '<rect x="14" y="16" width="54" height="20"/><circle cx="110" cy="64" r="8"/><rect x="96" y="14" width="22" height="16"/>',
-  niche: row(18, (i) => `<path d="M${18 + (i % 9) * 11} ${24 + Math.floor(i / 9) * 28}v14"/>`),
+  cell: '<rect x="40" y="70" width="54" height="18"/><circle cx="118" cy="76" r="7"/>',
+  niche: row(16, (i) => `<path d="M${40 + (i % 8) * 11} ${44 + Math.floor(i / 8) * 26}v12"/>`),
   ledge: row(6, (i) => `<path d="M${18 + i * 24} ${30 + (i % 2) * 22}l5-5l5 5"/>`),
 };
 

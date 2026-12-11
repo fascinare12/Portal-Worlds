@@ -22,7 +22,7 @@ const PLACES: Place[] = [
   { id: 'shore', name: 'The Causeway Head', x: 24, y: 610, w: 84, h: 90, kind: 'yard', floor: 'sand' },
   ...Array.from({ length: 10 }, (_, i) => stone(i + 1)),
   { id: 'landing', name: 'The Landing', x: 1110, y: 700, w: 170, h: 100, kind: 'yard', floor: 'slate', hide: 'behind the winch' },
-  { id: 'cave', name: 'The Boat Cave', x: 1110, y: 850, w: 170, h: 90, kind: 'yard', hide: 'under the bow of the keeper\'s boat' },
+  { id: 'cave', name: 'The Boat Cave', x: 1090, y: 850, w: 210, h: 120, kind: 'cave', hide: 'under the bow of the keeper\'s boat' },
   { id: 'rsteps', name: 'The Rock Steps', x: 1280, y: 620, w: 100, h: 180, kind: 'yard', floor: 'slate' },
   { id: 'kitchen', name: "The Keeper's Kitchen", x: 1380, y: 620, w: 200, h: 140, floor: 'slate' },
   { id: 'store', name: 'The Oil Store', x: 1380, y: 760, w: 200, h: 110, hide: 'between the oil tuns' },
@@ -43,7 +43,7 @@ const DOORS: Door[] = [
   { a: 'well', b: 'plates' },
   { a: 'plates', b: 'gallery' },
   { a: 'gallery', b: 'lamp' },
-  { a: 'cave', b: 'store', secret: 'hoist', path: [[1300, 895], [1400, 895], [1400, 870]] },
+  { a: 'cave', b: 'store', secret: 'hoist', path: [[1290, 910], [1400, 910], [1400, 870]] },
 ];
 
 const KNOW: Record<string, string> = {
@@ -337,7 +337,7 @@ function read(id: string, s: State): { title: string; text: string[] } {
 const FURNISH: Record<string, string> = {
   ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`s${i + 1}`, '<path d="M20 28h32M18 38h36M22 48h28" stroke-dasharray="5 3"/>'])),
   landing: '<circle cx="40" cy="50" r="14"/><path d="M40 36v28M26 50h28"/><circle cx="110" cy="80" r="4"/><circle cx="140" cy="80" r="4"/>',
-  cave: '<path d="M30 60q40-40 80 0q-40 16-80 0z"/><path d="M150 14v40" stroke-dasharray="2 4"/>',
+  cave: '<path d="M50 80q40-40 80 0q-40 16-80 0z"/><path d="M165 34v40" stroke-dasharray="2 4"/>',
   rsteps: row(11, (i) => `<path d="M14 ${24 + i * 14}h72"/>`),
   kitchen: '<rect x="14" y="16" width="50" height="34"/><circle cx="150" cy="96" r="14"/><rect x="120" y="14" width="64" height="16"/>',
   store: row(6, (i) => `<circle cx="${26 + (i % 3) * 36}" cy="${38 + Math.floor(i / 3) * 42}" r="14"/>`) + '<rect x="150" y="60" width="26" height="26"/>',
