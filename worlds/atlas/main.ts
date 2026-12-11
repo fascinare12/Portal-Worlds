@@ -10,6 +10,9 @@ import { HARROW } from './harrow';
 import { VELL } from './vell';
 import { WOOD } from './wood';
 import { STAIR } from './stair';
+import { HERON } from './heron';
+import { ROCK } from './rock';
+import { UNDER } from './under';
 import { called, roams } from './types';
 import type { Act, Chapter, Meeting, State } from './types';
 
@@ -26,7 +29,7 @@ import type { Act, Chapter, Meeting, State } from './types';
  * found out and given up in one is carried into the next.
  */
 
-const CHAPTERS: Chapter[] = [HALL, HARROW, FAIR, EMBER, VELL, WOOD, STAIR];
+const CHAPTERS: Chapter[] = [HALL, HARROW, FAIR, EMBER, VELL, WOOD, STAIR, HERON, ROCK, UNDER];
 const ORDINAL = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 /** What comes after the last chapter that is drawn. */
 const NEXT = 'Chapter four, the Ember Line, is not drawn yet.';

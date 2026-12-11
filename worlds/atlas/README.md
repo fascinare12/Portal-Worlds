@@ -93,7 +93,6 @@ where, and nothing else, from anybody.
 
 ## Not done
 
-- Chapters eight to ten.
 - No sound.
 - On a phone the map is small; the "Go to" lines do the work there.
 - The pool in the wood has nothing on it yet.
@@ -161,6 +160,34 @@ steps in every ten when the gulls go quiet. An awake Listener asks for a name
 and keeps it. A goat track from the hermit's cell misses the Fourth and Sixth
 Landings. Four endings: past them all asleep, a name you could spare, the
 Stair has your name, a night on the Stair.
+
+## Chapter eight: Grey Heron
+
+A town map: eighteen places from the sheep track down to the strand. Thirty
+steps. The causeway head can only be reached from step 22 to step 27, at low
+water. The Warden's coach comes at step 14; from step 16 his men stand at the
+Rock Gate (ringing all nine bells calls them off for a while) and Sergeant
+Brack walks the streets. The other way to the strand is the slip under the
+quay. A lantern is to be had at the chandler's. Four endings: dry-shod at the
+ninth bell, without a light, rowed out by Noll Tarbert, the tide came back.
+
+## Chapter nine: Quill Rock
+
+A long sheet: ten stones, then the rock and the light. The tide shuts the way
+behind you from step 12. The third and seventh stones cost a step without the
+fourth verse, and the far stones cost a step each without a lantern. The lamp
+wants oil from the store, the gallery shutters unbarred, and a flame. The
+Warden lands at step 22 and reaches the lamp room at step 28. Four endings:
+seen and heard, a light on Quill Rock, down in the dark, the Warden's key.
+
+## Chapter ten: the Under-Survey
+
+Seven rooms under the rock. The Warden comes down at step 8 and finishes the
+Rock plate at step 17, unless the lamp is lit above. The plate he kept apart
+is below the ledger room. Four endings, chosen and not scored: written back
+in his own hand, a name struck out, twenty copies, the only copy. What became
+of everyone else is told from what was carried out of the nine chapters
+before.
 
 ## How the sheets are drawn
 
