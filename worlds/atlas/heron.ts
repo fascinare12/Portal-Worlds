@@ -337,6 +337,12 @@ function acts(s: State): Act[] {
         return 'It takes a long time, and you will smell of it for a week. He watches how you coil. "Somebody has taught you to be neat," he says. A map-maker, you say. He fills the lantern and trims it and puts it in your black hands. "Bring it back, or do not. Nobody else has wanted one in my lifetime."';
       }, 2);
       break;
+    case 'wall':
+      add(posted(s) && !has(s, 'slip'), 'Ask the woman mending nets if there is another way down', (st) => {
+        learn(st, 'slip');
+        return 'She does not look up, and she does not look at the men on the gate either. "There was a slip under the quay when I was a girl," she says, to the net. "Back of the sheds, where the floor sounds hollow. I could not tell you what it was for."';
+      });
+      break;
     case 'gate':
       add(!f.cut, 'Read what is cut over the arch', (st) => {
         st.flags.cut = 1;
@@ -345,7 +351,8 @@ function acts(s: State): Act[] {
       });
       break;
     case 'steps':
-      add(f.boat, "Go down into Noll's boat", (st) => {
+      add(f.boat && s.tick < 10, 'Ask Noll when he will go', () => '"When there is water under her," says Noll, not taking his eyes off the bay. "She is sitting on the mud. Fifth bell, or near it."');
+      add(f.boat && s.tick >= 10, "Go down into Noll's boat", (st) => {
         st.flags.out = 1;
         st.flags.byboat = 1;
         return '';

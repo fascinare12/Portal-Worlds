@@ -17,8 +17,8 @@ export interface Place {
   h: number;
   /** A tower, or anything else drawn round. */
   round?: boolean; /** Write a round place's name above it. */ above?: boolean;
-  /** How its edge is drawn: stone walls (the default), a kerb or parapet, nothing at all, canvas, or a roof seen from above. */
-  kind?: 'room' | 'yard' | 'street' | 'tent' | 'house' | 'glade';
+  /** How its edge is drawn: stone walls (the default), a kerb or parapet, nothing at all, canvas, a roof seen from above, a ring of trees, or the rough wall of a cave. */
+  kind?: 'room' | 'yard' | 'street' | 'tent' | 'house' | 'glade' | 'cave';
   /** What it is floored with, if that is worth drawing. */
   floor?: 'cobble' | 'slate' | 'boards' | 'sand' | 'grass';
   /** Where a person can hide here, if anywhere. */

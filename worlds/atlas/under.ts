@@ -13,13 +13,13 @@ import type { Act, Bearing, Chapter, Door, Meeting, Place, Roamer, State, Walker
  */
 
 const PLACES: Place[] = [
-  { id: 'shaft', name: 'The Datum Shaft', x: 610, y: 30, w: 180, h: 180, round: true },
-  { id: 'zero', name: 'The Nought Room', x: 600, y: 230, w: 200, h: 130, floor: 'slate' },
-  { id: 'survey', name: 'The First Survey', x: 300, y: 430, w: 800, h: 150, floor: 'boards', hide: 'behind a rack of plates' },
-  { id: 'ledger', name: 'The Ledger of Strikings', x: 100, y: 430, w: 200, h: 150, hide: 'under the ledger desk' },
-  { id: 'press', name: 'The Proving Press', x: 1100, y: 430, w: 200, h: 150, floor: 'boards' },
-  { id: 'strike', name: 'The Striking Room', x: 560, y: 660, w: 280, h: 150, floor: 'slate' },
-  { id: 'aldwater', name: 'The Lower Press', x: 140, y: 680, w: 220, h: 130 },
+  { id: 'shaft', name: 'The Datum Shaft', x: 610, y: 40, w: 180, h: 180, round: true },
+  { id: 'zero', name: 'The Nought Room', x: 550, y: 300, w: 300, h: 150, kind: 'cave', floor: 'slate' },
+  { id: 'survey', name: 'The First Survey', x: 250, y: 540, w: 900, h: 190, kind: 'cave', floor: 'boards', hide: 'behind a rack of plates' },
+  { id: 'ledger', name: 'The Ledger of Strikings', x: 70, y: 820, w: 280, h: 180, kind: 'cave', hide: 'under the ledger desk' },
+  { id: 'press', name: 'The Proving Press', x: 1040, y: 810, w: 290, h: 180, kind: 'cave', floor: 'boards' },
+  { id: 'strike', name: 'The Striking Room', x: 540, y: 850, w: 320, h: 190, kind: 'cave', floor: 'slate' },
+  { id: 'aldwater', name: 'The Lower Press', x: 150, y: 1130, w: 260, h: 170, kind: 'cave' },
 ];
 const DOORS: Door[] = [
   { a: 'shaft', b: 'zero' },
@@ -27,7 +27,7 @@ const DOORS: Door[] = [
   { a: 'survey', b: 'ledger' },
   { a: 'survey', b: 'press' },
   { a: 'survey', b: 'strike' },
-  { a: 'ledger', b: 'aldwater', secret: 'vault', path: [[200, 580], [200, 680]] },
+  { a: 'ledger', b: 'aldwater', secret: 'vault', path: [[250, 990], [230, 1060], [270, 1140]] },
 ];
 
 const KNOW: Record<string, string> = {
@@ -179,6 +179,10 @@ function acts(s: State): Act[] {
   const add = (cond: unknown, say: string, go: (s: State) => string, takes?: number) => {
     if (cond) out.push({ say, go, takes });
   };
+  if (s.at === 'strike' && s.tick >= DOWN + 3 && !f.end) {
+    add(holds(s, 'valley'), 'Put the Aldwater plate on the bench in front of him', (st) => ((st.flags.end = 1), ''));
+    add(holds(s, 'proofs'), 'Show him a proof, and tell him the rest go ashore tonight', (st) => ((st.flags.end = 3), ''));
+  }
   switch (s.at) {
     case 'zero':
       add((p.song5 || has(s, 'song5')) && !f.sung, 'Sing the waysong through, here, on the line', (st) => {
@@ -363,15 +367,27 @@ function read(id: string, s: State): { title: string; text: string[] } {
   }
 }
 
-const rack = (w: number) => row(Math.floor((w - 40) / 26), (i) => `<path d="M${24 + i * 26} 16v34M${30 + i * 26} 16v34M${24 + i * 26} 100v34M${30 + i * 26} 100v34"/>`);
+const rack = (w: number, h: number) => row(Math.floor((w - 150) / 26), (i) => `<path d="M${78 + i * 26} 44v30M${84 + i * 26} 44v30M${78 + i * 26} ${h - 74}v30M${84 + i * 26} ${h - 74}v30"/>`);
 const FURNISH: Record<string, string> = {
   shaft: '<circle cx="90" cy="150" r="5"/><path d="M90 140v20M80 150h20"/>',
-  zero: '<path d="M10 65h180"/><path d="M100 55v20"/>' + row(8, (i) => `<path d="M${30 + i * 20} 60v10"/>`),
-  survey: rack(800),
-  ledger: '<rect x="60" y="56" width="80" height="44"/><path d="M100 56v44"/><rect x="14" y="14" width="10" height="120"/>',
-  press: '<rect x="50" y="46" width="100" height="60"/><circle cx="100" cy="76" r="20"/><path d="M100 50v52M74 76h52M82 58l36 36M118 58l-36 36"/>',
-  strike: '<rect x="80" y="50" width="120" height="50"/><rect x="110" y="60" width="60" height="30"/><circle cx="220" cy="40" r="10"/>',
-  aldwater: '<path d="M30 60h160"/><rect x="80" y="44" width="60" height="16"/>',
+  zero: '<path d="M40 82h220"/><path d="M150 72v20"/>' + row(8, (i) => `<path d="M${70 + i * 22} 77v10"/>`),
+  survey: rack(900, 190),
+  ledger: '<rect x="100" y="76" width="80" height="44"/><path d="M140 76v44"/><rect x="40" y="50" width="10" height="90"/>',
+  press: '<rect x="95" y="62" width="100" height="60"/><circle cx="145" cy="92" r="20"/><path d="M145 66v52M119 92h52M127 74l36 36M163 74l-36 36"/>',
+  strike: '<rect x="100" y="76" width="120" height="50"/><rect x="130" y="86" width="60" height="30"/><circle cx="250" cy="66" r="10"/>',
+  aldwater: '<path d="M60 96h140"/><rect x="100" y="80" width="60" height="16"/>',
+};
+
+/** How far down each part of it lies, set against the side of the sheet as a mine plan sets it. */
+const depths = (): string => {
+  const marks: [number, string][] = [[130, 'the lamp, 20 fathoms above'], [300, 'the hatch'], [375, 'high water'], [635, '6 fathoms'], [910, '11 fathoms'], [1215, '15 fathoms']];
+  return `<path d="M1352 110V1330" stroke="${INK}" stroke-width="1.2" opacity="0.6"/>${marks.map(([y, t]) => `<path d="M1344 ${y}h16" stroke="${INK}" stroke-width="1.2" opacity="0.6"/><text x="1338" y="${y + 4}" text-anchor="end" font-size="11.5" font-style="italic" fill="${INK}" opacity="0.65">${t}</text>`).join('')}`;
+};
+/** The beds of the rock, lying nearly level, as they show in the sides of the shaft. */
+const strata = (): string => {
+  let out = '';
+  for (let y = 250; y < 1420; y += 62) out += `M40 ${y + ((y / 62) % 3) * 6}C380 ${y - 14} 720 ${y + 22} 1060 ${y - 6}S1300 ${y + 12} 1360 ${y + 2}`;
+  return `<path d="${out}" fill="none" stroke="${INK}" stroke-width="0.7" stroke-dasharray="14 5 2 5" opacity="0.16" filter="url(#hand)"/>`;
 };
 
 export const UNDER: Chapter = {
@@ -427,11 +443,15 @@ export const UNDER: Chapter = {
   carry: CARRY,
   read,
   sheet: {
+    size: [1400, 1440],
     furnish: FURNISH,
     ornaments: () =>
-      rose(1240, 150, 40) +
+      `<rect x="24" y="230" width="1352" height="1186" fill="#5a4326" opacity="0.1"/>` +
+      strata() +
+      depths() +
+      rose(1180, 150, 40) +
       plate(50, 40, 'The Under-Survey', 'beneath the light, at the nought') +
-      `<text x="700" y="900" text-anchor="middle" font-size="14" font-style="italic" fill="${INK}" opacity="0.6">all levels are reckoned from the brass stud in the floor of the shaft</text>`,
-    labels: '<text x="1000" y="760">CUT IN THE LIVING ROCK</text>',
+      `<text x="700" y="1380" text-anchor="middle" font-size="14" font-style="italic" fill="${INK}" opacity="0.6">all levels are reckoned from the brass stud in the floor of the shaft</text>`,
+    labels: '<text x="980" y="1240">CUT IN THE LIVING ROCK</text><text x="840" y="250">THE SEA BED</text>',
   },
 };

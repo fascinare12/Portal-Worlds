@@ -198,3 +198,8 @@ two things that do not touch is a stair between rooms and a trodden path
 anywhere else. `houses()` fills a block with the buildings nobody goes into. A `glade` is a
 clearing ringed with trees, and `woodland()` fills the rest of the sheet. A
 chapter's `gone()` says which ways are not there at present.
+
+A `cave` is drawn as a miner's plan draws one: an uneven outline with the rock
+hatched round it, and winding passages marked with the chevrons of a slope.
+Every sheet has a surveyor's border: a reference grid, a measured band, and
+its number in the series.
