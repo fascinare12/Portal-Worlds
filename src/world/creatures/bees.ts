@@ -7,7 +7,8 @@ import type { Pool } from '../layout';
 /**
  * Bees from the honey tree. They come up out of the amber pool in ones and twos,
  * fly off to wherever the wood is in flower, work the flowers there, and carry
- * what they find back down into the pool. There are always some on the wing.
+ * what they find back down into the pool. By day there are always some on the wing;
+ * after sunset they stay in.
  */
 export function createBees(pool: Pool, stirPool: () => void): { group: THREE.Group; update(dt: number): void } {
   const COUNT = 110;
@@ -34,7 +35,7 @@ export function createBees(pool: Pool, stirPool: () => void): { group: THREE.Gro
   wingGeo.scale(0.55, 1, 1);
   const wings = new THREE.InstancedMesh(wingGeo, new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }), COUNT * 2);
   // A glint of gold on each, so that from high above the comings and goings still show as moving specks.
-  const glints = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffc850, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), COUNT);
+  const glints = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffc850, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), COUNT);
   bodies.frustumCulled = wings.frustumCulled = glints.frustumCulled = false;
   group.add(bodies, wings, glints);
 
@@ -73,11 +74,14 @@ export function createBees(pool: Pool, stirPool: () => void): { group: THREE.Gro
     update(dt) {
       time += dt;
       stirred -= dt;
+      // Bees fly by the sun. Once it has set none leave, and those still out finish the flower they are on and come home.
+      const sunUp = daylight.sunDir.y > 0;
       bees.forEach((b, i) => {
         b.t += dt;
+        if (!sunUp && b.stage === 2) b.hops = 0;
         prev.copy(b.pos);
         if (b.stage === 0) { // down in the pool
-          if (b.t >= b.len) {
+          if (b.t >= b.len && sunUp) {
             b.spot = meadows[Math.floor(rand() * meadows.length)] ?? { x: pool.x + 8, z: pool.z };
             door(b);
             const x = b.spot.x + (rand() - 0.5) * 2.4, z = b.spot.z + (rand() - 0.5) * 2.4;
