@@ -623,7 +623,9 @@ function dragSun(px: number, py: number): void {
   const p = gardenXY(px, py);
   const a = (bearing(p.x, p.y) + 360) % 360; // the sun and the moon both cross by the south
   const t = clamp((a - 90) / 180, 0.005, 0.995);
+  const was = S.clock;
   S.clock = Math.floor(S.clock) + (isDay() ? t * LIGHT : LIGHT + t * (1 - LIGHT) * 0.999);
+  for (const p of S.patches) p.born += S.clock - was; // turning the sun does not age the flowers, or un-grow them
 }
 canvas.addEventListener('pointerdown', (e) => {
   startSound();
@@ -634,7 +636,8 @@ canvas.addEventListener('pointerdown', (e) => {
     if (Math.hypot(p.x - sun.x, p.y - sun.y) < 24) mode = 'sun';
   } else mode = 'pan';
   touches.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, mode });
-  if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
+  const pans = [...touches.values()].filter((o) => o.mode === 'pan');
+  if (pans.length === 2) pinch = Math.hypot(pans[0].x - pans[1].x, pans[0].y - pans[1].y);
 });
 canvas.addEventListener('pointermove', (e) => {
   const t = touches.get(e.pointerId);
@@ -644,8 +647,9 @@ canvas.addEventListener('pointermove', (e) => {
   if (Math.hypot(t.x - t.x0, t.y - t.y0) > 9) t.moved = true;
   if (t.mode === 'sun') return dragSun(t.x, t.y);
   if (t.mode !== 'pan') return;
-  if (touches.size === 2) {
-    const [a, b] = [...touches.values()];
+  const pans = [...touches.values()].filter((o) => o.mode === 'pan'); // only fingers in the tree pinch; one in the garden is someone else's
+  if (pans.length >= 2) {
+    const [a, b] = pans;
     const d = Math.hypot(a.x - b.x, a.y - b.y);
     if (pinch > 0) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch);
     pinch = d;
