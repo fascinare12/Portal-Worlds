@@ -78,6 +78,12 @@ function makePools(): Pool[] {
       p.color = 0x7a5236;
       p.world = 'atlas';
     }
+    if (i === 2) {
+      // The twelfth doorway, the amber of honey held to the light: a wild bee colony at work in a hollow tree.
+      p.open = true;
+      p.color = 0xf0a020;
+      p.world = 'hive';
+    }
     if (i === 13) {
       // The tenth doorway, the blue-violet the Impressionists put in their shadows: a photograph turned into a painting.
       p.open = true;
