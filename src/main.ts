@@ -10,6 +10,7 @@ import { createMammoth } from './world/creatures/mammoth';
 import { createPopBook } from './world/creatures/popbook';
 import { createLilies } from './world/creatures/lilies';
 import { createMeteors } from './world/creatures/meteor';
+import { createBees } from './world/creatures/bees';
 import { createMobius } from './world/creatures/mobius';
 import { createPaper } from './world/creatures/paper';
 import { createSphinx } from './world/creatures/sphinx';
@@ -68,6 +69,10 @@ if (mammoth) scene.add(mammoth.group);
 const bookIndex = pools.findIndex((p) => p.world === 'popup');
 const popBook = bookIndex >= 0 ? createPopBook(pools[bookIndex], () => poolsView.stir(bookIndex)) : null;
 if (popBook) scene.add(popBook.group);
+
+const hiveIndex = pools.findIndex((p) => p.world === 'hive');
+const bees = hiveIndex >= 0 ? createBees(pools[hiveIndex], () => poolsView.stir(hiveIndex)) : null;
+if (bees) scene.add(bees.group);
 
 const gardenPool = pools.find((p) => p.world === 'atelier');
 const lilies = gardenPool ? createLilies(gardenPool) : null;
@@ -223,6 +228,7 @@ renderer.setAnimationLoop(() => {
   meteors?.update(dt);
   mammoth?.update(dt);
   popBook?.update(dt);
+  bees?.update(dt);
   lilies?.update(dt);
   folk.update(dt);
   terrain.update(time, poolsView.glow);
